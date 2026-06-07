@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <script>
+    const user = prompt("اسم المستخدم:");
+    const pass = prompt("كلمة المرور:");
+
+    if (user !== "Mr.2002" || pass !== "2120034") {
+        alert("بيانات خاطئة، سيتم إخراجك من الصفحة.");
+        window.location.href = "index.html";
+    }
+</script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>لوحة الإدارة — منصة مسار</title>
+<link rel="stylesheet" href="css/main.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  /* رأس لوحة الإدارة */
+  .admin-header {
+    padding: 40px 0 32px;
+    border-bottom: 1px solid var(--border2);
+    margin-bottom: 36px;
+    background: radial-gradient(ellipse 60% 40% at 20% 0%,
+      rgba(155,93,229,0.07) 0%, transparent 60%);
+  }
+  /* شارة المدير */
+  .admin-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(155,93,229,0.12);
+    color: var(--purple2);
+    border: 1px solid rgba(155,93,229,0.25);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  /* بطاقات الإحصائيات */
+  .admin-stat-card {
+    text-align: center;
+    padding: 24px 20px;
+    transition: all 0.3s var(--ease);
+  }
+  .admin-stat-card:hover { transform: translateY(-4px); }
+  .admin-stat-icon { font-size: 2rem; margin-bottom: 10px; }
+  .admin-stat-num { font-size: 2rem; font-weight: 900; color: var(--gold); line-height: 1; }
+  .admin-stat-label { font-size: 0.85rem; color: var(--text2); margin-top: 6px; font-weight: 600; }
+  /* تنبيه تعديل البيانات */
+  .data-notice {
+    background: rgba(232,197,71,0.08);
+    border: 1px solid rgba(232,197,71,0.2);
+    border-radius: var(--radius-sm);
+    padding: 12px 18px;
+    font-size: 0.85rem;
+    color: var(--gold);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+</style>
+</head>
+<body>
+<div id="navbar-root"></div>
+
+<div class="page-pad">
+  <div id="admin-wrapper">
+    <!-- يُملأ ديناميكياً — يحمي من غير المديرين -->
+    <div class="empty-state">
+      <span class="empty-icon">🔐</span>
+      <div class="empty-title">جاري التحقق من الصلاحيات...</div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal التعديل/الإضافة -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">إضافة</div>
+    <div id="modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveModal()">💾 حفظ التغييرات</button>
+      <button class="btn-secondary" onclick="closeModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/core.js"></script>
+<script>
+// متغيرات لوحة الإدارة
+let courses, instructors, lessons;  // نسخ قابلة للتعديل
+let currentTab = 'courses';          // التبويب النشط
+let modalMode  = null;               // { type, action, id }
+
+initPage(async function() {
+  const user = STATE.user;
+
+  // التحقق من صلاحية المدير
+  if (!user || user.role !== 'admin') {
+    document.getElementById('admin-wrapper').innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:center;
+        min-height:80vh;flex-direction:column;gap:20px;text-align:center">
+        <div style="font-size:5rem">🔒</div>
+        <div style="font-size:1.6rem;font-weight:900">غير مصرح لك بالدخول</div>
+        <p style="color:var(--text2)">هذه الصفحة مخصصة للمديرين فقط</p>
+        <a href="login.html" class="btn-primary">تسجيل الدخول كمدير</a>
+      </div>`;
+    return;
+  }
+
+  document.getElementById('navbar-root').innerHTML = buildNav('admin');
+
+  // نسخ البيانات للتحرير (لا تُعدَّل DB الأصلية مباشرة)
+  courses     = STATE.customCourses     || JSON.parse(JSON.stringify(DB.courses));
+  instructors = STATE.customInstructors || JSON.parse(JSON.stringify(DB.instructors));
+  lessons     = JSON.parse(JSON.stringify(DB.lessons));
+
+  // بناء لوحة الإدارة
+  document.getElementById('admin-wrapper').innerHTML = `
+    <!-- رأس اللوحة -->
+    <div class="admin-header">
+      <div class="container">
+        <div class="admin-badge">🛡️ وضع المدير</div>
+        <div class="section-title">لوحة <span>الإدارة</span></div>
+        <div style="color:var(--text2);margin-top:8px">
+          إدارة الدورات والمدربين والدروس والمستخدمين
+        </div>
+      </div>
+    </div>
+
+    <div class="container" style="padding-bottom:80px">
+      <!-- إشعار التحديث الديناميكي -->
+      <div class="data-notice">
+        💡 التعديلات هنا تُحفظ وتنعكس فوراً على الموقع
+       <code style="font-family:monospace"></code>.
+      </div>
+
+      <!-- إحصائيات سريعة -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+        gap:16px;margin-bottom:36px" id="admin-stats"></div>
+
+      <!-- التبويبات -->
+      <div class="admin-tabs">
+        <button class="admin-tab active" onclick="switchTab('courses',this)">📚 الدورات</button>
+        <button class="admin-tab" onclick="switchTab('instructors',this)">👨‍🏫 المدربون</button>
+        <button class="admin-tab" onclick="switchTab('lessons',this)">🎬 الدروس</button>
+        <button class="admin-tab" onclick="switchTab('users',this)">👥 المستخدمون</button>
+      </div>
+
+      <!-- محتوى التبويب -->
+      <div id="tab-content"></div>
+    </div>
+  `;
+
+  // عرض أول تبويب
+  renderTab('courses');
+});
+
+/** حفظ التعديلات في localStorage ليُنعكس على بقية الصفحات */
+function persist() {
+  STATE.customCourses     = courses;
+  STATE.customInstructors = instructors;
+}
+
+/** فتح Modal */
+function openModal(title, bodyHTML, mode) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML     = bodyHTML;
+  document.getElementById('modal').classList.add('open');
+  modalMode = mode;
+}
+
+/** إغلاق Modal */
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  modalMode = null;
+}
+
+/** إغلاق Modal عند الضغط خارجه */
+document.getElementById('modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal')) closeModal();
+});
+
+/** حفظ بيانات Modal */
+function saveModal() {
+  if (!modalMode) return;
+  const { type, action, id } = modalMode;
+
+  // ── كورس ──
+  if (type === 'course') {
+    const title   = document.getElementById('f-title').value.trim();
+    const desc    = document.getElementById('f-desc').value.trim();
+    const instId  = parseInt(document.getElementById('f-instructor').value);
+    const rmId    = parseInt(document.getElementById('f-roadmap').value);
+    const level   = document.getElementById('f-level').value;
+    if (!title) { showToast('⚠️ عنوان الدورة مطلوب'); return; }
+
+    if (action === 'add') {
+      courses.push({ id: Date.now(), title, description: desc, instructorId: instId,
+        roadmapId: rmId, level, totalLessons: 0 });
+      showToast('✅ تمت إضافة الدورة بنجاح');
+    } else {
+      const c = courses.find(c => c.id === id);
+      if (c) Object.assign(c, { title, description: desc, instructorId: instId, roadmapId: rmId, level });
+      showToast('✅ تم تحديث الدورة');
+    }
+    persist();
+  }
+
+  // ── مدرب ──
+  else if (type === 'instructor') {
+    const name  = document.getElementById('f-name').value.trim();
+    const title = document.getElementById('f-ititle').value.trim();
+    const bio   = document.getElementById('f-bio').value.trim();
+    if (!name) { showToast('⚠️ اسم المدرب مطلوب'); return; }
+    const avatar = name.split(' ').map(w=>w[0]).join('').substring(0,2);
+
+    if (action === 'add') {
+      instructors.push({ id: Date.now(), name, title, bio, avatar, courses: 0 });
+      showToast('✅ تمت إضافة المدرب بنجاح');
+    } else {
+      const i = instructors.find(i => i.id === id);
+      if (i) Object.assign(i, { name, title, bio, avatar });
+      showToast('✅ تم تحديث بيانات المدرب');
+    }
+    persist();
+  }
+
+  // ── درس ──
+  else if (type === 'lesson') {
+    const lTitle  = document.getElementById('f-ltitle').value.trim();
+    const ytId    = document.getElementById('f-ytid').value.trim();
+    const courseId= parseInt(document.getElementById('f-lcourse').value);
+    const dur     = document.getElementById('f-dur').value.trim() || '00:00';
+    if (!lTitle || !ytId) { showToast('⚠️ عنوان الدرس ومعرف يوتيوب مطلوبان'); return; }
+
+    if (!lessons[courseId]) lessons[courseId] = [];
+    if (action === 'add') {
+      const order = lessons[courseId].length + 1;
+      lessons[courseId].push({ id: Date.now(), title: lTitle, youtubeId: ytId, order, duration: dur });
+      const c = courses.find(c => c.id === courseId);
+      if (c) c.totalLessons = lessons[courseId].length;
+      showToast('✅ تمت إضافة الدرس بنجاح');
+    } else {
+      const arr = Object.values(lessons).flat();
+      const l   = arr.find(l => l.id === id);
+      if (l) Object.assign(l, { title: lTitle, youtubeId: ytId, duration: dur });
+      showToast('✅ تم تحديث الدرس');
+    }
+    persist();
+  }
+
+  closeModal();
+  renderTab(currentTab);
+}
+
+/** حذف عنصر (كورس/مدرب/درس) بعد تأكيد */
+function del(type, id, parentId) {
+  if (!confirm('هل أنت متأكد من الحذف؟ لا يمكن التراجع عن هذا الإجراء.')) return;
+  if (type === 'course') {
+    courses = courses.filter(c => c.id !== id);
+    persist(); showToast('🗑️ تم حذف الدورة');
+  } else if (type === 'instructor') {
+    instructors = instructors.filter(i => i.id !== id);
+    persist(); showToast('🗑️ تم حذف المدرب');
+  } else if (type === 'lesson') {
+    if (lessons[parentId]) lessons[parentId] = lessons[parentId].filter(l => l.id !== id);
+    showToast('🗑️ تم حذف الدرس');
+  }
+  renderTab(currentTab);
+}
+
+/** تبديل التبويبات */
+function switchTab(tab, el) {
+  currentTab = tab;
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderTab(tab);
+}
+
+// ── قوالب HTML للنماذج ──────────────────────────────────────────────────
+
+function courseFormHTML(c = null) {
+  const instOpts = instructors.map(i =>
+    `<option value="${i.id}" ${c?.instructorId===i.id?'selected':''}>${i.name}</option>`).join('');
+  const rmOpts   = (DB.roadmaps||[]).map(r =>
+    `<option value="${r.id}" ${c?.roadmapId===r.id?'selected':''}>${r.icon} ${r.name}</option>`).join('');
+  const levels   = ['مبتدئ','متوسط','متقدم'].map(l =>
+    `<option ${c?.level===l?'selected':''}>${l}</option>`).join('');
+  return `
+    <div class="form-group">
+      <label class="form-label">عنوان الدورة</label>
+      <input class="form-input" id="f-title" value="${c ? c.title : ''}" placeholder="أدخل عنواناً جذاباً">
+    </div>
+    <div class="form-group">
+      <label class="form-label">وصف الدورة</label>
+      <textarea class="form-input" id="f-desc" rows="3" style="resize:vertical"
+        placeholder="وصف شامل للدورة...">${c ? c.description : ''}</textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">المدرب</label>
+      <select class="form-input" id="f-instructor">${instOpts}</select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">المسار التعليمي</label>
+      <select class="form-input" id="f-roadmap">${rmOpts}</select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">المستوى</label>
+      <select class="form-input" id="f-level">${levels}</select>
+    </div>
+  `;
+}
+
+function instructorFormHTML(i = null) {
+  return `
+    <div class="form-group">
+      <label class="form-label">الاسم الكامل</label>
+      <input class="form-input" id="f-name" value="${i ? i.name : ''}" placeholder="مثال: د. محمد العمر">
+    </div>
+    <div class="form-group">
+      <label class="form-label">اللقب / التخصص</label>
+      <input class="form-input" id="f-ititle" value="${i ? i.title : ''}"
+        placeholder="مثال: دكتوراه في علوم الحاسوب">
+    </div>
+    <div class="form-group">
+      <label class="form-label">نبذة تعريفية</label>
+      <textarea class="form-input" id="f-bio" rows="3" style="resize:vertical"
+        placeholder="اكتب نبذة قصيرة عن المدرب...">${i ? i.bio : ''}</textarea>
+    </div>
+  `;
+}
+
+function lessonFormHTML(l = null, courseId = null) {
+  const courseOpts = courses.map(c =>
+    `<option value="${c.id}" ${courseId===c.id||l?.courseId===c.id?'selected':''}>${c.title}</option>`
+  ).join('');
+  return `
+    <div class="form-group">
+      <label class="form-label">الدورة</label>
+      <select class="form-input" id="f-lcourse">${courseOpts}</select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">عنوان الدرس</label>
+      <input class="form-input" id="f-ltitle" value="${l ? l.title : ''}"
+        placeholder="مثال: مقدمة في JavaScript">
+    </div>
+    <div class="form-group">
+      <label class="form-label">معرّف يوتيوب (YouTube ID)</label>
+      <input class="form-input" id="f-ytid" placeholder="مثال: dQw4w9WgXcQ"
+        value="${l ? l.youtubeId : ''}" style="direction:ltr;text-align:right">
+      <small style="color:var(--text2);font-size:0.8rem;margin-top:4px;display:block">
+        المعرّف هو الجزء بعد v= في رابط يوتيوب
+      </small>
+    </div>
+    <div class="form-group">
+      <label class="form-label">مدة الدرس</label>
+      <input class="form-input" id="f-dur" placeholder="مثال: 15:30"
+        value="${l ? l.duration : ''}" style="direction:ltr;text-align:right">
+    </div>
+  `;
+}
+
+// ── عرض محتوى التبويبات ──────────────────────────────────────────────────
+
+function renderTab(tab) {
+  // تحديث إحصائيات رأس اللوحة
+  const users = STATE.users;
+  document.getElementById('admin-stats').innerHTML = [
+    { icon:'📚', n: courses.length,                            label:'دورة' },
+    { icon:'👨‍🏫', n: instructors.length,                       label:'مدرب' },
+    { icon:'🎬', n: Object.values(lessons).flat().length,      label:'درس' },
+    { icon:'👥', n: users.length,                              label:'مستخدم مسجل' },
+  ].map(s => `
+    <div class="card admin-stat-card">
+      <div class="admin-stat-icon">${s.icon}</div>
+      <div class="admin-stat-num">${s.n}</div>
+      <div class="admin-stat-label">${s.label}</div>
+    </div>`).join('');
+
+  const el = document.getElementById('tab-content');
+
+  // ── تبويب الكورسات ──
+  if (tab === 'courses') {
+    el.innerHTML = `
+      <div style="display:flex;justify-content:flex-start;margin-bottom:20px">
+        <button class="btn-primary btn-sm" onclick="openModal('إضافة دورة جديدة',courseFormHTML(),{type:'course',action:'add'})">
+          + إضافة دورة
+        </button>
+      </div>
+      <div class="card" style="overflow-x:auto;padding:0">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>#</th><th>العنوان</th><th>المدرب</th>
+              <th>المسار</th><th>المستوى</th><th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${courses.map((c,idx) => {
+              const inst = instructors.find(i => i.id === c.instructorId);
+              const rm   = (DB.roadmaps||[]).find(r => r.id === c.roadmapId);
+              return `<tr>
+                <td style="color:var(--text2)">${idx+1}</td>
+                <td><strong>${c.title}</strong></td>
+                <td style="color:var(--text2)">${inst ? inst.name : '—'}</td>
+                <td>${rm ? rm.icon+' '+rm.name : '—'}</td>
+                <td><span class="level-badge">${c.level||'مبتدئ'}</span></td>
+                <td>
+                  <div class="table-actions">
+                    <button class="btn-icon btn-edit"
+                      onclick="openModal('تعديل الدورة',courseFormHTML(courses.find(x=>x.id==${c.id})),{type:'course',action:'edit',id:${c.id}})">
+                      ✏️ تعديل
+                    </button>
+                    <button class="btn-icon btn-del" onclick="del('course',${c.id})">🗑️ حذف</button>
+                  </div>
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  // ── تبويب المدربين ──
+  else if (tab === 'instructors') {
+    el.innerHTML = `
+      <div style="display:flex;justify-content:flex-start;margin-bottom:20px">
+        <button class="btn-primary btn-sm" onclick="openModal('إضافة مدرب جديد',instructorFormHTML(),{type:'instructor',action:'add'})">
+          + إضافة مدرب
+        </button>
+      </div>
+      <div class="card" style="overflow-x:auto;padding:0">
+        <table class="admin-table">
+          <thead><tr><th>#</th><th>المدرب</th><th>التخصص</th><th>إجراءات</th></tr></thead>
+          <tbody>
+            ${instructors.map((i,idx) => `<tr>
+              <td style="color:var(--text2)">${idx+1}</td>
+              <td>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div class="avatar-sm">${i.avatar}</div>
+                  <strong>${i.name}</strong>
+                </div>
+              </td>
+              <td style="color:var(--text2)">${i.title}</td>
+              <td>
+                <div class="table-actions">
+                  <button class="btn-icon btn-edit"
+                    onclick="openModal('تعديل المدرب',instructorFormHTML(instructors.find(x=>x.id==${i.id})),{type:'instructor',action:'edit',id:${i.id}})">
+                    ✏️ تعديل
+                  </button>
+                  <button class="btn-icon btn-del" onclick="del('instructor',${i.id})">🗑️ حذف</button>
+                </div>
+              </td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  // ── تبويب الدروس ──
+  else if (tab === 'lessons') {
+    const allLessons = Object.entries(lessons)
+      .flatMap(([cId, ls]) => ls.map(l => ({ ...l, courseId: parseInt(cId) })));
+    el.innerHTML = `
+      <div style="display:flex;justify-content:flex-start;margin-bottom:20px">
+        <button class="btn-primary btn-sm" onclick="openModal('إضافة درس جديد',lessonFormHTML(),{type:'lesson',action:'add'})">
+          + إضافة درس
+        </button>
+      </div>
+      <div class="card" style="overflow-x:auto;padding:0">
+        <table class="admin-table">
+          <thead>
+            <tr><th>#</th><th>الدرس</th><th>الدورة</th><th>المدة</th><th>يوتيوب</th><th>إجراءات</th></tr>
+          </thead>
+          <tbody>
+            ${allLessons.map((l,idx) => {
+              const c = courses.find(x => x.id === l.courseId);
+              return `<tr>
+                <td style="color:var(--text2)">${idx+1}</td>
+                <td><strong>${l.title}</strong></td>
+                <td style="color:var(--text2);font-size:0.85rem">${c ? c.title : '—'}</td>
+                <td>${l.duration}</td>
+                <td>
+                  <a href="https://youtu.be/${l.youtubeId}" target="_blank" rel="noopener"
+                    style="color:var(--gold);font-size:0.8rem;direction:ltr;display:inline-block">
+                    ${l.youtubeId}
+                  </a>
+                </td>
+                <td>
+                  <div class="table-actions">
+                    <button class="btn-icon btn-edit"
+                      onclick="openModal('تعديل الدرس',lessonFormHTML({...${JSON.stringify(l)}},${l.courseId}),{type:'lesson',action:'edit',id:${l.id}})">
+                      ✏️ تعديل
+                    </button>
+                    <button class="btn-icon btn-del" onclick="del('lesson',${l.id},${l.courseId})">
+                      🗑️ حذف
+                    </button>
+                  </div>
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  // ── تبويب المستخدمين ──
+  else if (tab === 'users') {
+    const users = STATE.users;
+    el.innerHTML = users.length === 0
+      ? `<div class="empty-state">
+          <span class="empty-icon">👥</span>
+          <div class="empty-title">لا يوجد مستخدمون مسجلون بعد</div>
+          <p>سيظهر المستخدمون هنا بعد تسجيلهم عبر صفحة الدخول</p>
+        </div>`
+      : `<div class="card" style="overflow-x:auto;padding:0">
+          <table class="admin-table">
+            <thead>
+              <tr><th>#</th><th>الاسم</th><th>البريد</th><th>الدور</th><th>إجراءات</th></tr>
+            </thead>
+            <tbody>
+              ${users.map((u,idx) => `<tr>
+                <td style="color:var(--text2)">${idx+1}</td>
+                <td><strong>${u.name}</strong></td>
+                <td style="direction:ltr;text-align:right;font-size:0.85rem;color:var(--text2)">
+                  ${u.email}
+                </td>
+                <td>
+                  <span style="padding:4px 12px;border-radius:20px;font-size:0.8rem;font-weight:700;
+                    background:${u.role==='admin'?'rgba(155,93,229,0.12)':'var(--gold-dim)'};
+                    color:${u.role==='admin'?'var(--purple2)':'var(--gold)'}">
+                    ${u.role==='admin'?'🛡️ مدير':'👨‍🎓 طالب'}
+                  </span>
+                </td>
+                <td>
+                  <div class="table-actions">
+                    <button class="btn-icon ${u.role==='admin'?'btn-del':'btn-edit'}"
+                      onclick="toggleRole(${u.id})">
+                      ${u.role==='admin'?'⬇️ تخفيض':'⬆️ ترقية'}
+                    </button>
+                    <button class="btn-icon btn-del" onclick="delUser(${u.id})">🗑️ حذف</button>
+                  </div>
+                </td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+  }
+}
+
+/** تبديل دور المستخدم بين مدير/طالب */
+function toggleRole(id) {
+  let users = STATE.users;
+  const u   = users.find(u => u.id === id);
+  if (!u) return;
+  u.role       = u.role === 'admin' ? 'student' : 'admin';
+  STATE.users  = users;
+  if (STATE.user?.id === id) STATE.user = u; // تحديث المستخدم الحالي
+  showToast('✅ تم تحديث الدور بنجاح');
+  renderTab('users');
+}
+
+/** حذف مستخدم */
+function delUser(id) {
+  if (!confirm('هل أنت متأكد من حذف هذا المستخدم؟')) return;
+  STATE.users = STATE.users.filter(u => u.id !== id);
+  showToast('🗑️ تم حذف المستخدم');
+  renderTab('users');
+}
+</script>
+</body>
+</html>

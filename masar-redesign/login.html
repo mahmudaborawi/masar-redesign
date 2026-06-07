@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>تسجيل الدخول — منصة مسار</title>
+<link rel="stylesheet" href="css/main.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  /* تأثير particles خلف بطاقة تسجيل الدخول */
+  .auth-page {
+    background:
+      radial-gradient(ellipse 70% 70% at 50% -10%, rgba(232,197,71,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 80%  90%, rgba(155,93,229,0.08) 0%, transparent 50%),
+      var(--bg);
+  }
+  /* تأثير الحد الديناميكي عند Focus */
+  .form-input:focus ~ .field-highlight { opacity: 1; }
+  .field-highlight {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--purple));
+    opacity: 0;
+    transition: opacity 0.3s;
+    border-radius: 0 0 var(--radius-xs) var(--radius-xs);
+  }
+  .form-field-wrap { position: relative; }
+  /* زر الدخول السريع */
+  .quick-btn {
+    flex: 1;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border2);
+    background: var(--glass);
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.25s var(--ease);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .quick-btn:hover {
+    background: var(--glass2);
+    border-color: var(--gold);
+    color: var(--gold);
+    transform: translateY(-2px);
+  }
+</style>
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-card card card-featured">
+
+    <!-- الشعار -->
+    <div class="auth-logo">
+      <div class="auth-logo-badge">🎓</div>
+      <h1>منصة <span class="gold">مسار</span></h1>
+      <div class="auth-subtitle">سجّل دخولك أو أنشئ حسابك الآن</div>
+    </div>
+
+    <!-- تنبيه الخطأ / النجاح -->
+    <div id="alert-box"></div>
+
+    <!-- نموذج تسجيل الدخول -->
+    <form id="login-form" onsubmit="doLogin(event)">
+      <div class="form-group">
+        <label class="form-label" for="inp-name">الاسم الكامل</label>
+        <div class="form-field-wrap">
+          <input class="form-input" id="inp-name" type="text"
+            placeholder="أدخل اسمك الكامل" autocomplete="name" required />
+          <div class="field-highlight"></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="inp-email">البريد الإلكتروني</label>
+        <div class="form-field-wrap">
+          <input class="form-input" id="inp-email" type="email"
+            placeholder="example@email.com" style="direction:ltr;text-align:right"
+            autocomplete="email" required />
+          <div class="field-highlight"></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="inp-password">كلمة المرور</label>
+        <div class="form-field-wrap">
+          <input class="form-input" id="inp-password" type="password"
+            placeholder="أدخل كلمة المرور (4 أحرف على الأقل)" autocomplete="current-password" required />
+          <div class="field-highlight"></div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary" id="login-btn"
+        style="width:100%;justify-content:center">
+        🚀 تسجيل الدخول / إنشاء حساب
+      </button>
+    </form>
+
+    <!-- ملاحظة -->
+    <p class="auth-footer" style="margin-top:16px">
+      إذا لم يكن لديك حساب، سيتم إنشاؤه تلقائياً عند أول تسجيل
+    </p>
+
+    <!-- فاصل -->
+    <div class="auth-divider">أو ادخل سريعاً كـ</div>
+
+    <!-- دخول سريع -->
+    <div style="display:flex;gap:10px">
+      <button class="quick-btn" onclick="quickLogin('student')">
+        👨‍🎓 طالب تجريبي
+      </button>
+      <button class="quick-btn" onclick="quickLogin('admin')">
+        🛡️ مدير تجريبي
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/core.js"></script>
+<script>
+/**
+ * صفحة تسجيل الدخول.
+ * إذا كان المستخدم مسجلاً، يُعاد التوجيه للرئيسية.
+ */
+initPage(async function() {
+  // إعادة توجيه المستخدمين المسجلين
+  if (STATE.user) window.location.href = 'index.html';
+});
+
+/**
+ * عرض تنبيه (خطأ أو نجاح).
+ * @param {string} msg - نص الرسالة
+ * @param {string} type - 'error' | 'success'
+ */
+function showAlert(msg, type = 'error') {
+  const icon = type === 'success' ? '✅' : '⚠️';
+  document.getElementById('alert-box').innerHTML =
+    `<div class="alert alert-${type}">${icon} ${msg}</div>`;
+}
+
+/**
+ * معالجة تسجيل الدخول أو إنشاء الحساب.
+ * - إذا وُجد المستخدم بالبريد: يتحقق من كلمة المرور
+ * - إذا لم يوجد: ينشئ حساباً جديداً
+ */
+function doLogin(e) {
+  e && e.preventDefault();
+
+  const name     = document.getElementById('inp-name').value.trim();
+  const email    = document.getElementById('inp-email').value.trim();
+  const password = document.getElementById('inp-password').value;
+
+  // التحقق من الحقول
+  if (!name || !email || !password) {
+    showAlert('يرجى تعبئة جميع الحقول'); return;
+  }
+  if (!email.includes('@') || !email.includes('.')) {
+    showAlert('البريد الإلكتروني غير صالح'); return;
+  }
+  if (password.length < 4) {
+    showAlert('كلمة المرور يجب أن تكون 4 أحرف على الأقل'); return;
+  }
+
+  // تعطيل الزر أثناء المعالجة
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ جاري المعالجة...';
+
+  let users    = STATE.users;
+  let existing = users.find(u => u.email === email);
+
+  if (existing) {
+    // مستخدم موجود: تحقق من كلمة المرور
+    if (existing.password !== password) {
+      showAlert('كلمة المرور غير صحيحة');
+      btn.disabled = false;
+      btn.textContent = '🚀 تسجيل الدخول / إنشاء حساب';
+      return;
+    }
+    STATE.user = existing;
+    showAlert('مرحباً بعودتك ' + existing.name + '!', 'success');
+  } else {
+    // مستخدم جديد: أول مستخدم يصبح مديراً
+    const isFirst = users.length === 0;
+    const newUser = {
+      id: Date.now(),
+      name, email, password,
+      role: isFirst ? 'admin' : 'student',
+      createdAt: new Date().toISOString()
+    };
+    users.push(newUser);
+    STATE.users = users;
+    STATE.user  = newUser;
+    showAlert('تم إنشاء حسابك بنجاح! مرحباً ' + name, 'success');
+  }
+
+  // إعادة التوجيه بعد ثانية
+  setTimeout(() => {
+    window.location.href = STATE.user.role === 'admin' ? 'admin.html' : 'index.html';
+  }, 1000);
+}
+
+/**
+ * تسجيل الدخول السريع للتجربة.
+ * @param {'student'|'admin'} role - دور المستخدم
+ */
+function quickLogin(role) {
+  const isAdmin = role === 'admin';
+  const user = {
+    id:    isAdmin ? 1 : 2,
+    name:  isAdmin ? 'مدير المنصة' : 'طالب تجريبي',
+    email: isAdmin ? 'admin@masar.ly' : 'student@masar.ly',
+    role:  isAdmin ? 'admin' : 'student'
+  };
+  STATE.user = user;
+  showAlert('مرحباً ' + user.name + '!', 'success');
+  setTimeout(() => {
+    window.location.href = isAdmin ? 'admin.html' : 'index.html';
+  }, 800);
+}
+
+// تسجيل الدخول بالضغط على Enter
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.target.closest('button')) doLogin(null);
+});
+</script>
+</body>
+</html>

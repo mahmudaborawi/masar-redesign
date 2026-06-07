@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>مشغّل الدرس — منصة مسار</title>
+<link rel="stylesheet" href="css/main.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  /* تخطيط مشغل الفيديو مع الشريط الجانبي */
+  .lesson-layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 28px;
+    align-items: start;
+  }
+
+  /* زر "تم المشاهدة" */
+  #mark-btn.done {
+    opacity: 0.6;
+    cursor: default;
+    pointer-events: none;
+  }
+
+  /* تنقل بين الدروس */
+  .lesson-nav-btns {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  /* قائمة دروس جانبية ثابتة */
+  .lesson-sidebar {
+    position: sticky;
+    top: 90px;
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .lesson-sidebar::-webkit-scrollbar { width: 4px; }
+  .lesson-sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  @media (max-width: 900px) {
+    .lesson-layout { grid-template-columns: 1fr !important; }
+    .lesson-sidebar { position: static; max-height: none; }
+  }
+
+  /* XP Animation */
+  @keyframes xpPop {
+    0%   { opacity: 0; transform: translateY(10px) scale(0.8); }
+    50%  { opacity: 1; transform: translateY(-10px) scale(1.2); }
+    100% { opacity: 0; transform: translateY(-30px) scale(1); }
+  }
+  .xp-popup {
+    position: fixed;
+    bottom: 80px; left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    color: #0a0a18;
+    font-weight: 900;
+    font-size: 1.3rem;
+    padding: 12px 28px;
+    border-radius: 30px;
+    z-index: 400;
+    pointer-events: none;
+    animation: xpPop 2s ease-out forwards;
+    box-shadow: 0 8px 28px var(--gold-glow);
+  }
+</style>
+</head>
+<body>
+<div id="navbar-root"></div>
+
+<div class="page-pad">
+  <div class="container" style="padding-top:36px;padding-bottom:80px">
+    <div id="lesson-content">
+      <!-- يُملأ ديناميكياً -->
+      <div class="empty-state">
+        <span class="empty-icon">⏳</span>
+        <div class="empty-title">جاري تحميل الدرس...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- confetti لتأثير الاحتفال -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+<script src="js/core.js"></script>
+<script>
+// متغيرات عامة للصفحة (تُملأ عند التهيئة)
+let _courseId, _lessonId;
+
+initPage(async function() {
+  document.getElementById('navbar-root').innerHTML = buildNav('courses');
+
+  // استخراج معرّفات الكورس والدرس من URL
+  _courseId = parseInt(getParam('course'));
+  _lessonId = parseInt(getParam('lesson'));
+
+  if (!_courseId || !_lessonId) { window.location.href = 'courses.html'; return; }
+
+  const course   = DB.getCourse(_courseId);
+  const lessons  = DB.getLessons(_courseId);
+  const lesson   = DB.getLesson(_courseId, _lessonId);
+
+  if (!course || !lesson) {
+    document.getElementById('lesson-content').innerHTML = `
+      <div class="empty-state">
+        <span class="empty-icon">😕</span>
+        <div class="empty-title">الدرس غير موجود</div>
+        <a href="courses.html" class="btn-primary" style="margin-top:20px;display:inline-flex">
+          ← العودة للكورسات
+        </a>
+      </div>`;
+    return;
+  }
+
+  // الدرس السابق والتالي
+  const idx  = lessons.findIndex(l => l.id === _lessonId);
+  const prev = lessons[idx - 1];
+  const next = lessons[idx + 1];
+
+  const alreadyWatched = isLessonWatched(_courseId, _lessonId);
+  const progress       = getCourseProgress(_courseId);
+
+  document.getElementById('lesson-content').innerHTML = `
+    <!-- مسار التنقل -->
+    <div class="breadcrumb reveal">
+      <a href="index.html">الرئيسية</a>
+      <span>›</span>
+      <a href="courses.html">الكورسات</a>
+      <span>›</span>
+      <a href="course.html?id=${_courseId}">${course.title}</a>
+      <span>›</span>
+      <span>${lesson.title}</span>
+    </div>
+
+    <div class="lesson-layout">
+      <!-- قسم الفيديو والمعلومات -->
+      <div>
+        <!-- مشغل يوتيوب -->
+        <div class="video-wrap reveal" style="margin-bottom:22px">
+          <iframe
+            src="https://www.youtube.com/embed/${lesson.youtubeId}?rel=0&modestbranding=1&color=white"
+            title="${lesson.title}"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen loading="lazy">
+          </iframe>
+        </div>
+
+        <!-- معلومات الدرس -->
+        <div class="reveal" style="margin-bottom:20px">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap">
+            <span style="font-size:0.84rem;color:var(--text2)">
+              الدرس ${lesson.order} من ${lessons.length}
+            </span>
+            ${alreadyWatched
+              ? '<span style="color:var(--green);font-size:0.84rem;font-weight:700">✅ تم المشاهدة</span>'
+              : ''}
+          </div>
+          <h1 style="font-size:1.7rem;font-weight:900;margin-bottom:10px;line-height:1.3">
+            ${lesson.title}
+          </h1>
+          <div style="display:flex;align-items:center;gap:16px;color:var(--text2);font-size:0.86rem;flex-wrap:wrap">
+            <span>⏱️ ${lesson.duration}</span>
+            <span>📚 ${course.title}</span>
+          </div>
+        </div>
+
+        <!-- شريط التقدم (للمسجّلين) -->
+        ${STATE.user ? `
+          <div class="card reveal" style="margin-bottom:20px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.9rem">
+              <span style="font-weight:700">تقدمك في الكورس</span>
+              <span style="color:var(--gold);font-weight:900">${progress}%</span>
+            </div>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar" id="prog-bar" style="width:${progress}%"></div>
+            </div>
+            <div style="color:var(--text2);font-size:0.82rem;margin-top:6px">
+              ${Object.keys(STATE.progress[_courseId]||{}).length} من ${lessons.length} درس مكتمل
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- أزرار الإجراءات -->
+        <div class="lesson-nav-btns reveal">
+          ${STATE.user ? `
+            <button class="btn-primary ${alreadyWatched ? 'done' : ''}" id="mark-btn"
+              onclick="markWatched()"
+              ${alreadyWatched ? 'style="opacity:0.6;cursor:default;pointer-events:none"' : ''}>
+              ${alreadyWatched ? '✅ تم تسجيل المشاهدة' : '✔️ أنهيت الدرس (+10 XP)'}
+            </button>
+          ` : `
+            <a href="login.html" class="btn-primary">🔐 سجّل لتتبع تقدمك</a>
+          `}
+          ${prev
+            ? `<button class="btn-secondary" onclick="gotoLesson(${prev.id})">← الدرس السابق</button>`
+            : ''}
+          ${next
+            ? `<button class="btn-secondary" onclick="gotoLesson(${next.id})">الدرس التالي →</button>`
+            : `<a href="course.html?id=${_courseId}" class="btn-secondary">🎉 العودة للكورس</a>`}
+        </div>
+      </div>
+
+      <!-- الشريط الجانبي: قائمة الدروس -->
+      <div class="lesson-sidebar">
+        <div class="card">
+          <div style="font-size:1rem;font-weight:800;margin-bottom:16px;color:var(--gold)">
+            📋 دروس الكورس
+          </div>
+          <div class="lesson-list">
+            ${lessons.map(l => {
+              const done   = isLessonWatched(_courseId, l.id);
+              const active = l.id === _lessonId;
+              return `
+                <div class="lesson-item ${active ? 'active' : ''} ${done ? 'watched' : ''}"
+                  onclick="gotoLesson(${l.id})">
+                  <div class="lesson-num"
+                    style="${active ? 'color:var(--gold)' : 'color:var(--text2)'}">${l.order}</div>
+                  <div class="lesson-title-text" style="font-size:0.82rem">${l.title}</div>
+                  <span style="font-size:0.9rem;flex-shrink:0">
+                    ${done ? '✅' : active ? '▶️' : '⭕'}
+                  </span>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+});
+
+/**
+ * الانتقال إلى درس آخر.
+ * @param {number} lessonId - معرّف الدرس المستهدف
+ */
+function gotoLesson(lessonId) {
+  window.location.href = `lesson.html?course=${_courseId}&lesson=${lessonId}`;
+}
+
+/**
+ * تسجيل مشاهدة الدرس وإضافة XP ثم الانتقال للتالي.
+ */
+function markWatched() {
+  if (!STATE.user || isLessonWatched(_courseId, _lessonId)) return;
+
+  const isNew = markLessonWatched(_courseId, _lessonId); // تسجيل في localStorage
+
+  if (isNew) {
+    // تحديث واجهة الزر
+    const btn = document.getElementById('mark-btn');
+    if (btn) {
+      btn.textContent = '✅ تم تسجيل المشاهدة';
+      btn.style.opacity = '0.6';
+      btn.style.pointerEvents = 'none';
+    }
+
+    // تحديث شريط التقدم
+    const p = getCourseProgress(_courseId);
+    const bar = document.getElementById('prog-bar');
+    if (bar) bar.style.width = p + '%';
+
+    // تحديث الـ Navbar لإظهار XP الجديد
+    document.getElementById('navbar-root').innerHTML = buildNav('courses');
+
+    // XP popup احتفالي
+    showXpPopup();
+
+    // تأثير الكونفيتي
+    fireConfetti();
+
+    // إشعار
+    showToast('🎉 أحسنت! +10 XP مكتسب');
+
+    // الانتقال للدرس التالي تلقائياً بعد 2.5 ثانية
+    const lessons = DB.getLessons(_courseId);
+    const idx     = lessons.findIndex(l => l.id === _lessonId);
+    const next    = lessons[idx + 1];
+    if (next) {
+      setTimeout(() => gotoLesson(next.id), 2500);
+    }
+  }
+}
+
+/**
+ * عرض نافذة منبثقة صغيرة تُظهر الـ XP المكتسب.
+ */
+function showXpPopup() {
+  const popup = document.createElement('div');
+  popup.className = 'xp-popup';
+  popup.textContent = '+10 XP ⚡';
+  document.body.appendChild(popup);
+  setTimeout(() => popup.remove(), 2100); // إزالة بعد انتهاء الأنيميشن
+}
+
+/**
+ * تأثير الكونفيتي عند إكمال درس.
+ * يُطلق جزيئات من يميني الشاشة ويسارها لمدة ثانيتين.
+ */
+function fireConfetti() {
+  const end   = Date.now() + 2000;
+  const frame = () => {
+    confetti({
+      particleCount: 5, angle: 60, spread: 55,
+      origin: { x: 0 },
+      colors: ['#e8c547','#f5d76e','#9b5de5']
+    });
+    confetti({
+      particleCount: 5, angle: 120, spread: 55,
+      origin: { x: 1 },
+      colors: ['#e8c547','#f5d76e','#22d3a0']
+    });
+    if (Date.now() < end) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1065 @@
+{
+  "platform": {
+    "name": "مسار",
+    "tagline": "أول منصة تعليمية ليبية مجانية بالكامل",
+    "description": "دورات برمجية وهندسية احترافية تحت إشراف نخبة من الدكاترة والمهندسين الليبيين",
+    "year": 2025,
+    "stats": {
+      "students": "+500",
+      "courses": "3",
+      "lessons": "30",
+      "free": "100%"
+    }
+  },
+"instructors": [
+    {
+      "id": 1,
+      "name": "م. أسامة الزيرو",
+      "title": "مطور ويب وصاحب أكاديمية Elzero",
+      "avatar": "أز",
+      "bio": "مطور ويب مصري خبير في تطوير الواجهات الأمامية، صاحب قناة Elzero Web School الشهيرة التي تجاوزت مليوني مشترك، قدّم مئات الدروس المجانية في HTML وCSS وJavaScript.",
+      "courses": 3,
+      "color": "#3b82f6"
+    },
+    {
+      "id": 2,
+      "name": "م. أسامة الزيرو",
+      "title": "مطور ويب ومتخصص Python وMySQL",
+      "avatar": "أز",
+      "bio": "نفس المدرّب من Elzero Web School، يقدّم دورات شاملة في Python وقواعد البيانات MySQL بأسلوب عملي ومبسّط للطلاب العرب.",
+      "courses": 2,
+      "color": "#22c55e"
+    },
+    {
+      "id": 3,
+      "name": "م. عبدالرحمن جمال",
+      "title": "مطور ويب ومدرّب React و TypeScript",
+      "avatar": "عج",
+      "bio": "مطور ويب مصري وصانع محتوى تقني، معروف بشرحه الاحترافي لـ React وTypeScript بالعربية، يتابعه مئات الآلاف من المطورين العرب.",
+      "courses": 2,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 4,
+      "name": "م. أحمد المبين",
+      "title": "مهندس برمجيات ومتخصص Git وDevOps",
+      "avatar": "أم",
+      "bio": "مهندس برمجيات متخصص في أدوات التحكم بالإصدارات وGit وGitHub، قدّم دورة Learn Git & GitHub in Arabic 2022 الشهيرة بالعربية.",
+      "courses": 1,
+      "color": "#a855f7"
+    },
+    {
+      "id": 5,
+      "name": "م. يحيى تك",
+      "title": "مطور Full Stack ومدرّب تقني",
+      "avatar": "يت",
+      "bio": "مطور Full Stack يقدّم محتوى تعليمي عربي عالي الجودة في البرمجة وتطوير التطبيقات، يشتهر بكورساته المكثفة والسريعة.",
+      "courses": 2,
+      "color": "#e11d48"
+    }
+  ],
+  "roadmaps": [
+    {
+      "id": 1,
+      "slug": "html-css",
+      "name": "HTML و CSS",
+      "icon": "🎨",
+      "color": "#f97316"
+    },
+    {
+      "id": 2,
+      "slug": "javascript",
+      "name": "JavaScript",
+      "icon": "⚡",
+      "color": "#eab308"
+    },
+    {
+      "id": 3,
+      "slug": "react",
+      "name": "React.js",
+      "icon": "⚛️",
+      "color": "#06b6d4"
+    },
+    {
+      "id": 4,
+      "slug": "python",
+      "name": "Python",
+      "icon": "🐍",
+      "color": "#22c55e"
+    },
+    {
+      "id": 5,
+      "slug": "mysql",
+      "name": "قواعد البيانات MySQL",
+      "icon": "🗄️",
+      "color": "#3b82f6"
+    },
+    {
+      "id": 6,
+      "slug": "git-github",
+      "name": "Git و GitHub",
+      "icon": "🔀",
+      "color": "#a855f7"
+    },
+    {
+      "id": 7,
+      "slug": "typescript",
+      "name": "TypeScript",
+      "icon": "🟦",
+      "color": "#1d4ed8"
+    },
+    {
+      "id": 8,
+      "slug": "web-projects",
+      "name": "مشاريع HTML CSS تطبيقية",
+      "icon": "🖥️",
+      "color": "#ec4899"
+    },
+    {
+      "id": 9,
+      "slug": "react-advanced",
+      "name": "React.js المتقدم",
+      "icon": "🚀",
+      "color": "#0ea5e9"
+    },
+    {
+      "id": 10,
+      "slug": "algorithms",
+      "name": "الخوارزميات والبرمجة",
+      "icon": "🧠",
+      "color": "#14b8a6"
+    }
+  ],
+  "courses": [
+    {
+      "id": 1,
+      "title": "تعلم HTML من الصفر حتى الاحتراف",
+      "description": "دورة شاملة في HTML تغطي جميع العناصر والوسوم والنماذج والجداول وبنية الصفحات. مناسبة للمبتدئين الذين يريدون بناء أساس قوي في تطوير الويب.",
+      "instructorId": 1,
+      "roadmapId": 1,
+      "thumbnail": null,
+      "totalLessons": 10,
+      "level": "مبتدئ"
+    },
+    {
+      "id": 2,
+      "title": "تعلم CSS من الصفر حتى الاحتراف",
+      "description": "دورة متكاملة في CSS تشمل التنسيق والألوان والخطوط وFlexbox وGrid والتصميم المتجاوب. كل ما تحتاجه لتصميم واجهات ويب احترافية.",
+      "instructorId": 1,
+      "roadmapId": 1,
+      "thumbnail": null,
+      "totalLessons": 10,
+      "level": "مبتدئ"
+    },
+    {
+      "id": 3,
+      "title": "تعلم JavaScript من الصفر حتى الاحتراف",
+      "description": "دورة JavaScript شاملة تبدأ من المتغيرات والدوال وتصل إلى OOP والـ DOM والـ Promises. من أشهر وأقوى الدورات العربية في JavaScript.",
+      "instructorId": 1,
+      "roadmapId": 2,
+      "thumbnail": null,
+      "totalLessons": 10,
+      "level": "متوسط"
+    },
+    {
+      "id": 4,
+      "title": "تعلم Python من الصفر حتى الاحتراف",
+      "description": "دورة Python عربية متكاملة تغطي الأساسيات والمتغيرات والدوال والمكتبات وبرمجة الكائنات. مناسبة للمبتدئين والراغبين في تعلم البرمجة عمومًا.",
+      "instructorId": 2,
+      "roadmapId": 4,
+      "thumbnail": null,
+      "totalLessons": 10,
+      "level": "مبتدئ"
+    },
+    {
+      "id": 5,
+      "title": "تعلم MySQL وقواعد البيانات بالعربي",
+      "description": "دورة MySQL شاملة تتناول إنشاء قواعد البيانات والجداول وعمليات CRUD والـ Joins والـ Functions. أساسية لكل مطور ويب يريد التعامل مع البيانات.",
+      "instructorId": 2,
+      "roadmapId": 5,
+      "thumbnail": null,
+      "totalLessons": 10,
+      "level": "متوسط"
+    },
+    {
+      "id": 6,
+      "title": "تعلم Git و GitHub من الصفر للاحتراف",
+      "description": "دورة Git وGitHub بالعربية تشمل التحكم بالإصدارات والـ Branches والـ Merge والـ Pull Requests ورفع المشاريع. ضرورية لكل مبرمج محترف.",
+      "instructorId": 4,
+      "roadmapId": 6,
+      "thumbnail": null,
+      "totalLessons": 10,
+      "level": "مبتدئ"
+    },
+    {
+      "id": 7,
+      "title": "تعلم TypeScript من الصفر حتى الاحتراف",
+      "description": "دورة TypeScript بالعربية تغطي الأنواع والـ Interfaces والـ Generics والـ Decorators. للمطورين الذين يريدون الارتقاء بكود JavaScript إلى مستوى احترافي.",
+      "instructorId": 3,
+      "roadmapId": 7,
+      "thumbnail": null,
+      "totalLessons": 10,
+      "level": "متوسط"
+    },
+    {
+      "id": 8,
+      "title": "مشاريع HTML و CSS تطبيقية عملية",
+      "description": "تعلّم تطبيق HTML وCSS ببناء قوالب ومشاريع ويب حقيقية وكاملة خطوة بخطوة. طريقة مثالية لتعزيز المهارات وبناء معرض أعمال احترافي.",
+      "instructorId": 1,
+      "roadmapId": 8,
+      "thumbnail": null,
+      "totalLessons": 10,
+      "level": "متوسط"
+    },
+    {
+      "id": 9,
+      "title": "تعلم React.js من الصفر حتى الاحتراف",
+      "description": "دورة React.js عربية شاملة تغطي المكونات والـ Props والـ State والـ Hooks وإدارة الحالة وبناء تطبيقات ويب تفاعلية حديثة.",
+      "instructorId": 3,
+      "roadmapId": 9,
+      "thumbnail": null,
+      "totalLessons": 10,
+      "level": "متقدم"
+    },
+    {
+      "id": 10,
+      "title": "أساسيات البرمجة والخوارزميات بـ Python",
+      "description": "كورس مكثف يغطي أساسيات البرمجة والتفكير الخوارزمي باستخدام Python. مثالي للمبتدئين الذين يريدون تعلّم كيفية حل المشكلات البرمجية بطريقة منهجية.",
+      "instructorId": 5,
+      "roadmapId": 10,
+      "thumbnail": null,
+      "totalLessons": 10,
+      "level": "مبتدئ"
+    }
+  ],
+  "lessons": {
+    "1": [
+      {
+        "id": 1,
+        "title": "مقدمة في HTML وما الذي سأتعلمه",
+        "youtubeId": "6QAELgirvjs",
+        "order": 1,
+        "duration": "11: 22",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 2,
+        "title": "أول مشروع وأول صفحة HTML",
+        "youtubeId": "QG5aEmS9Fu0",
+        "order": 2,
+        "duration": "14: 10",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 3,
+        "title": "عناصر HTML النصية والعناوين",
+        "youtubeId": "oJbo28ewnL4",
+        "order": 3,
+        "duration": "16: 30",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 4,
+        "title": "الروابط والصور في HTML",
+        "youtubeId": "fNcJuPIZ2WE",
+        "order": 4,
+        "duration": "18: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 5,
+        "title": "القوائم في HTML",
+        "youtubeId": "HmDLsnLgt0M",
+        "order": 5,
+        "duration": "13: 45",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 6,
+        "title": "الجداول في HTML",
+        "youtubeId": "bYx8D2nQFjw",
+        "order": 6,
+        "duration": "20: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 7,
+        "title": "النماذج وعناصر الإدخال Forms",
+        "youtubeId": "HGB42mnD0o4",
+        "order": 7,
+        "duration": "22: 30",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 8,
+        "title": "العناصر الدلالية Semantic Elements",
+        "youtubeId": "EB_9bmDrK0k",
+        "order": 8,
+        "duration": "17: 20",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 9,
+        "title": "الوسائط الصوت والفيديو في HTML",
+        "youtubeId": "ysEN5RaKOlA",
+        "order": 9,
+        "duration": "15: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 10,
+        "title": "تصميم قالب HTML كامل من الصفر",
+        "youtubeId": "_-eh8cwGGwg",
+        "order": 10,
+        "duration": "45: 00",
+        "channel": "Elzero Web School"
+      }
+    ],
+    "2": [
+      {
+        "id": 11,
+        "title": "مقدمة في CSS وما الذي سأتعلمه",
+        "youtubeId": "X1ulCwyhCVM",
+        "order": 1,
+        "duration": "12: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 12,
+        "title": "أول مشروع وبنية ملف CSS",
+        "youtubeId": "89VLfs-wpEY",
+        "order": 2,
+        "duration": "13: 30",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 13,
+        "title": "تنسيق العناصر والألوان والخلفيات",
+        "youtubeId": "66sjwQ-hB64",
+        "order": 3,
+        "duration": "19: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 14,
+        "title": "Box Model — الهامش والحشو والإطار",
+        "youtubeId": "s6vDg-XoZ_Y",
+        "order": 4,
+        "duration": "21: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 15,
+        "title": "Flexbox بالتفصيل الكامل",
+        "youtubeId": "u044iM9xsWU",
+        "order": 5,
+        "duration": "28: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 16,
+        "title": "CSS Grid — التخطيط الشبكي",
+        "youtubeId": "9zBsdzdE4sM",
+        "order": 6,
+        "duration": "30: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 17,
+        "title": "التصميم المتجاوب Responsive Design",
+        "youtubeId": "YKUkssSbVls",
+        "order": 7,
+        "duration": "25: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 18,
+        "title": "الانتقالات Transitions والتحريك Animation",
+        "youtubeId": "vkc99WHcDTk",
+        "order": 8,
+        "duration": "22: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 19,
+        "title": "المحددات المتقدمة Advanced Selectors",
+        "youtubeId": "4OGWPn-Q__I",
+        "order": 9,
+        "duration": "18: 30",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 20,
+        "title": "تصميم قالب CSS كامل تطبيقي",
+        "youtubeId": "vkc99WHcDTk",
+        "order": 10,
+        "duration": "60: 00",
+        "channel": "Elzero Web School"
+      }
+    ],
+    "3": [
+      {
+        "id": 21,
+        "title": "مقدمة في JavaScript وما هي؟",
+        "youtubeId": "GM6dQBmc-Xg",
+        "order": 1,
+        "duration": "13: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 22,
+        "title": "المتغيرات Variables وأنواع البيانات",
+        "youtubeId": "NgLgguhL2to",
+        "order": 2,
+        "duration": "16: 30",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 23,
+        "title": "العمليات الحسابية والمنطقية Operators",
+        "youtubeId": "pzcHTdnD07o",
+        "order": 3,
+        "duration": "18: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 24,
+        "title": "الشروط والجمل الشرطية If Else",
+        "youtubeId": "eKuNnpWhm7c",
+        "order": 4,
+        "duration": "20: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 25,
+        "title": "الحلقات Loops — For و While",
+        "youtubeId": "GELiBxWNdmo",
+        "order": 5,
+        "duration": "22: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 26,
+        "title": "الدوال Functions وأنواعها",
+        "youtubeId": "wJ7hjluDQHI",
+        "order": 6,
+        "duration": "25: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 27,
+        "title": "المصفوفات Arrays وعملياتها",
+        "youtubeId": "mGhGjzIKEqk",
+        "order": 7,
+        "duration": "24: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 28,
+        "title": "الكائنات Objects والبرمجة الكائنية OOP",
+        "youtubeId": "9dkSSPWu_qY",
+        "order": 8,
+        "duration": "28: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 29,
+        "title": "DOM — التفاعل مع عناصر الصفحة",
+        "youtubeId": "uv5OULDiCXg",
+        "order": 9,
+        "duration": "30: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 30,
+        "title": "Promises و Async/Await بالتطبيق",
+        "youtubeId": "UXmqduAHxzY",
+        "order": 10,
+        "duration": "35: 00",
+        "channel": "Elzero Web School"
+      }
+    ],
+    "4": [
+      {
+        "id": 31,
+        "title": "مقدمة في Python وما هي؟",
+        "youtubeId": "mvZHDpCHphk",
+        "order": 1,
+        "duration": "13: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 32,
+        "title": "ما الذي أحتاجه لتعلم Python؟",
+        "youtubeId": "02a5T6ktx8M",
+        "order": 2,
+        "duration": "10: 30",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 33,
+        "title": "البنية العامة وأول تطبيق في Python",
+        "youtubeId": "xiMHoMVWdI4",
+        "order": 3,
+        "duration": "14: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 34,
+        "title": "أنواع البيانات Data Types في Python",
+        "youtubeId": "43lT7k0Zws0",
+        "order": 4,
+        "duration": "16: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 35,
+        "title": "النصوص Strings وعملياتها",
+        "youtubeId": "HmDLsnLgt0M",
+        "order": 5,
+        "duration": "18: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 36,
+        "title": "القوائم Lists وعملياتها",
+        "youtubeId": "EpZH9JozUzA",
+        "order": 6,
+        "duration": "20: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 37,
+        "title": "القواميس Dictionaries والـ Tuples",
+        "youtubeId": "b5cFjJ278Vk",
+        "order": 7,
+        "duration": "19: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 38,
+        "title": "الدوال Functions في Python",
+        "youtubeId": "Drjvm8p013o",
+        "order": 8,
+        "duration": "22: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 39,
+        "title": "البرمجة الكائنية OOP في Python",
+        "youtubeId": "Ae3BuvsZiVo",
+        "order": 9,
+        "duration": "28: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 40,
+        "title": "مشروع تطبيقي كامل بـ Python",
+        "youtubeId": "XhQsG1YRvOg",
+        "order": 10,
+        "duration": "40: 00",
+        "channel": "Codezilla"
+      }
+    ],
+    "5": [
+      {
+        "id": 41,
+        "title": "مقدمة في MySQL وما هي قواعد البيانات؟",
+        "youtubeId": "DftlOK7fCtc",
+        "order": 1,
+        "duration": "12: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 42,
+        "title": "الأدوات المطلوبة للعمل مع MySQL",
+        "youtubeId": "z4j4S6GsxaU",
+        "order": 2,
+        "duration": "10: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 43,
+        "title": "البنية العامة وكتابة أوامر SQL",
+        "youtubeId": "9p7ugFU9dvs",
+        "order": 3,
+        "duration": "14: 30",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 44,
+        "title": "إنشاء قاعدة البيانات والجداول",
+        "youtubeId": "pUnWUckQuKE",
+        "order": 4,
+        "duration": "16: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 45,
+        "title": "إنشاء وحذف وتعديل الجداول",
+        "youtubeId": "bYx8D2nQFjw",
+        "order": 5,
+        "duration": "18: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 46,
+        "title": "المفتاح الأجنبي Foreign Key",
+        "youtubeId": "7nq3k6iPnY0",
+        "order": 6,
+        "duration": "20: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 47,
+        "title": "استعلامات SELECT والفلترة WHERE",
+        "youtubeId": "BBCee4l9NNo",
+        "order": 7,
+        "duration": "22: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 48,
+        "title": "الدوال التجميعية والمجموعات GROUP BY",
+        "youtubeId": "TZZRIg_vBIU",
+        "order": 8,
+        "duration": "19: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 49,
+        "title": "الربط بين الجداول INNER JOIN",
+        "youtubeId": "UmmI7FJquRc",
+        "order": 9,
+        "duration": "24: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 50,
+        "title": "LEFT JOIN وRIGHT JOIN وإنهاء الدورة",
+        "youtubeId": "qoNLQxqNkVo",
+        "order": 10,
+        "duration": "28: 00",
+        "channel": "Elzero Web School"
+      }
+    ],
+    "6": [
+      {
+        "id": 51,
+        "title": "ما هو Git ولماذا يجب تعلّمه؟",
+        "youtubeId": "wbzzaNSOVrE",
+        "order": 1,
+        "duration": "14: 00",
+        "channel": "Learn Git Arabic 2022"
+      },
+      {
+        "id": 52,
+        "title": "تثبيت Git وإعداده لأول مرة",
+        "youtubeId": "Z6C35WqawGs",
+        "order": 2,
+        "duration": "12: 30",
+        "channel": "Learn Git Arabic"
+      },
+      {
+        "id": 53,
+        "title": "أوامر Git الأساسية init و add و commit",
+        "youtubeId": "fDkR0TDR9dI",
+        "order": 3,
+        "duration": "18: 00",
+        "channel": "يحيى تك"
+      },
+      {
+        "id": 54,
+        "title": "الفروع Branches وإنشاؤها وإدارتها",
+        "youtubeId": "_6pQ6JXo_bM",
+        "order": 4,
+        "duration": "20: 00",
+        "channel": "Learn Git Arabic"
+      },
+      {
+        "id": 55,
+        "title": "دمج الفروع Merge والتعارضات Conflicts",
+        "youtubeId": "k8uP97kywgc",
+        "order": 5,
+        "duration": "22: 00",
+        "channel": "Learn Git Arabic"
+      },
+      {
+        "id": 56,
+        "title": "ما هو GitHub وكيف أنشئ حسابًا؟",
+        "youtubeId": "AUj2AT24zyo",
+        "order": 6,
+        "duration": "16: 00",
+        "channel": "Learn Git Arabic 2023"
+      },
+      {
+        "id": 57,
+        "title": "رفع مشاريعك على GitHub بـ git push",
+        "youtubeId": "N7qWNQxFq90",
+        "order": 7,
+        "duration": "20: 00",
+        "channel": "يحيى تك"
+      },
+      {
+        "id": 58,
+        "title": "Pull Requests والمساهمة في المشاريع",
+        "youtubeId": "uM6Gn9qfOwk",
+        "order": 8,
+        "duration": "24: 00",
+        "channel": "Learn Git Arabic 2022"
+      },
+      {
+        "id": 59,
+        "title": "GitHub Pages ونشر موقعك مجانًا",
+        "youtubeId": "4OGWPn-Q__I",
+        "order": 9,
+        "duration": "18: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 60,
+        "title": "مشروع تطبيقي كامل بـ Git و GitHub",
+        "youtubeId": "fDkR0TDR9dI",
+        "order": 10,
+        "duration": "35: 00",
+        "channel": "يحيى تك"
+      }
+    ],
+    "7": [
+      {
+        "id": 61,
+        "title": "مقدمة في TypeScript وما هي؟",
+        "youtubeId": "yUndnE-2osg",
+        "order": 1,
+        "duration": "15: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 62,
+        "title": "الأنواع Types الأساسية في TypeScript",
+        "youtubeId": "GM6dQBmc-Xg",
+        "order": 2,
+        "duration": "18: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 63,
+        "title": "الدوال Functions والأنواع في TypeScript",
+        "youtubeId": "wJ7hjluDQHI",
+        "order": 3,
+        "duration": "20: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 64,
+        "title": "الـ Interface والـ Type Alias",
+        "youtubeId": "uv5OULDiCXg",
+        "order": 4,
+        "duration": "22: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 65,
+        "title": "الـ Classes والبرمجة الكائنية بـ TypeScript",
+        "youtubeId": "6ivFyw0gs8o",
+        "order": 5,
+        "duration": "25: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 66,
+        "title": "الـ Generics في TypeScript",
+        "youtubeId": "9dkSSPWu_qY",
+        "order": 6,
+        "duration": "20: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 67,
+        "title": "الـ Enums والـ Tuples",
+        "youtubeId": "NgLgguhL2to",
+        "order": 7,
+        "duration": "16: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 68,
+        "title": "الـ Utility Types المدمجة في TypeScript",
+        "youtubeId": "EOysmTtZzzc",
+        "order": 8,
+        "duration": "18: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 69,
+        "title": "الـ Decorators في TypeScript",
+        "youtubeId": "UXmqduAHxzY",
+        "order": 9,
+        "duration": "22: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 70,
+        "title": "مشروع تطبيقي بـ TypeScript من البداية",
+        "youtubeId": "XhQsG1YRvOg",
+        "order": 10,
+        "duration": "45: 00",
+        "channel": "Codezilla"
+      }
+    ],
+    "8": [
+      {
+        "id": 71,
+        "title": "كيفية العمل على مشاريع HTML CSS التطبيقية",
+        "youtubeId": "4OGWPn-Q__I",
+        "order": 1,
+        "duration": "12: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 72,
+        "title": "تصميم قالب ويب #1 — بنية المشروع والـ Header",
+        "youtubeId": "_-eh8cwGGwg",
+        "order": 2,
+        "duration": "40: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 73,
+        "title": "تصميم قالب ويب #1 — قسم Landing و About",
+        "youtubeId": "vkc99WHcDTk",
+        "order": 3,
+        "duration": "45: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 74,
+        "title": "تصميم قالب ويب #2 — المشروع الثاني كامل",
+        "youtubeId": "89VLfs-wpEY",
+        "order": 4,
+        "duration": "60: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 75,
+        "title": "تصميم قالب ويب #3 — بنية المشروع والتخطيط",
+        "youtubeId": "X1ulCwyhCVM",
+        "order": 5,
+        "duration": "38: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 76,
+        "title": "تصميم قالب ويب #3 — الأقسام الداخلية",
+        "youtubeId": "66sjwQ-hB64",
+        "order": 6,
+        "duration": "42: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 77,
+        "title": "تصميم قالب ويب #4 — الإعداد والهيكل",
+        "youtubeId": "aK46A6jQ1RM",
+        "order": 7,
+        "duration": "35: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 78,
+        "title": "تصميم قالب ويب #4 — الـ Footer والتفاصيل",
+        "youtubeId": "s6vDg-XoZ_Y",
+        "order": 8,
+        "duration": "38: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 79,
+        "title": "بناء صفحة هبوط Landing Page كاملة",
+        "youtubeId": "u044iM9xsWU",
+        "order": 9,
+        "duration": "50: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 80,
+        "title": "بناء لوحة تحكم Dashboard بـ HTML و CSS",
+        "youtubeId": "9zBsdzdE4sM",
+        "order": 10,
+        "duration": "55: 00",
+        "channel": "Elzero Web School"
+      }
+    ],
+    "9": [
+      {
+        "id": 81,
+        "title": "ما هو React.js ولماذا نستخدمه؟",
+        "youtubeId": "eQzJtPfsmW8",
+        "order": 1,
+        "duration": "18: 00",
+        "channel": "شرح React JS عربي 2023"
+      },
+      {
+        "id": 82,
+        "title": "إعداد بيئة React والمشروع الأول",
+        "youtubeId": "JCL6lbyxxB8",
+        "order": 2,
+        "duration": "16: 00",
+        "channel": "كورس React عربي"
+      },
+      {
+        "id": 83,
+        "title": "المكونات Components وإنشاؤها",
+        "youtubeId": "p0nHbX_H3to",
+        "order": 3,
+        "duration": "20: 00",
+        "channel": "ReactJS بالعربية"
+      },
+      {
+        "id": 84,
+        "title": "الـ Props ونقل البيانات بين المكونات",
+        "youtubeId": "OezM-4Y3vl0",
+        "order": 4,
+        "duration": "22: 00",
+        "channel": "كورس React عربي"
+      },
+      {
+        "id": 85,
+        "title": "الـ State وإدارة حالة المكون",
+        "youtubeId": "6ri6kywjhJI",
+        "order": 5,
+        "duration": "24: 00",
+        "channel": "React Basics Arabic"
+      },
+      {
+        "id": 86,
+        "title": "الـ Hooks — useState و useEffect",
+        "youtubeId": "fJSFus0pxZI",
+        "order": 6,
+        "duration": "30: 00",
+        "channel": "يحيى تك"
+      },
+      {
+        "id": 87,
+        "title": "التوجيه React Router والتنقل بين الصفحات",
+        "youtubeId": "jKY1h2cYq2Y",
+        "order": 7,
+        "duration": "28: 00",
+        "channel": "React.js عربي 2023"
+      },
+      {
+        "id": 88,
+        "title": "جلب البيانات Fetch API والـ Axios",
+        "youtubeId": "WzehTSIgxms",
+        "order": 8,
+        "duration": "26: 00",
+        "channel": "React Arabic"
+      },
+      {
+        "id": 89,
+        "title": "إدارة الحالة العامة بـ Context API",
+        "youtubeId": "y-v8V979Ieo",
+        "order": 9,
+        "duration": "30: 00",
+        "channel": "React.js عربي"
+      },
+      {
+        "id": 90,
+        "title": "مشروع تطبيقي كامل بـ React.js",
+        "youtubeId": "fJSFus0pxZI",
+        "order": 10,
+        "duration": "60: 00",
+        "channel": "يحيى تك"
+      }
+    ],
+    "10": [
+      {
+        "id": 91,
+        "title": "مقدمة في البرمجة والتفكير الخوارزمي",
+        "youtubeId": "XhQsG1YRvOg",
+        "order": 1,
+        "duration": "20: 00",
+        "channel": "Codezilla"
+      },
+      {
+        "id": 92,
+        "title": "أنواع البيانات والمتغيرات",
+        "youtubeId": "9OgOay9bRU8",
+        "order": 2,
+        "duration": "22: 00",
+        "channel": "يحيى تك"
+      },
+      {
+        "id": 93,
+        "title": "التحكم في التدفق — الشروط والحلقات",
+        "youtubeId": "BTpK7-XKhl4",
+        "order": 3,
+        "duration": "24: 00",
+        "channel": "بوفراح خيرالدين"
+      },
+      {
+        "id": 94,
+        "title": "الدوال وإعادة الاستخدام",
+        "youtubeId": "t-bCLbmgesI",
+        "order": 4,
+        "duration": "22: 00",
+        "channel": "Codezilla"
+      },
+      {
+        "id": 95,
+        "title": "هياكل البيانات — القوائم والمصفوفات",
+        "youtubeId": "Ae3BuvsZiVo",
+        "order": 5,
+        "duration": "25: 00",
+        "channel": "كورس Python كامل 2024"
+      },
+      {
+        "id": 96,
+        "title": "البحث الخطي والثنائي Linear & Binary Search",
+        "youtubeId": "AA7lc2Y6bzI",
+        "order": 6,
+        "duration": "20: 00",
+        "channel": "Python Arabic"
+      },
+      {
+        "id": 97,
+        "title": "خوارزميات الترتيب Sorting Algorithms",
+        "youtubeId": "Drjvm8p013o",
+        "order": 7,
+        "duration": "28: 00",
+        "channel": "Python بالعربي"
+      },
+      {
+        "id": 98,
+        "title": "حل المشكلات البرمجية بأسلوب منهجي",
+        "youtubeId": "1kwhLV_lPsM",
+        "order": 8,
+        "duration": "26: 00",
+        "channel": "Python عربي"
+      },
+      {
+        "id": 99,
+        "title": "البرمجة الكائنية OOP بالتفصيل",
+        "youtubeId": "mvZHDpCHphk",
+        "order": 9,
+        "duration": "30: 00",
+        "channel": "Elzero Web School"
+      },
+      {
+        "id": 100,
+        "title": "مشروع ختامي — تطبيق حل مشاكل خوارزمية",
+        "youtubeId": "XhQsG1YRvOg",
+        "order": 10,
+        "duration": "45: 00",
+        "channel": "Codezilla"
+      }
+    ]
+  },
+
+  "leaderboard": [
+    { "name": "أحمد المبرمج",  "xp": 320, "rank": 1 },
+    { "name": "سارة الكودر",   "xp": 280, "rank": 2 },
+    { "name": "محمد العالم",   "xp": 230, "rank": 3 },
+    { "name": "فاطمة الذكية",  "xp": 190, "rank": 4 },
+    { "name": "يوسف المطور",   "xp": 150, "rank": 5 }
+  ]
+}

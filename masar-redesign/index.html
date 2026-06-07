@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>منصة مسار التعليمية — تعلّم مجاناً بالعربية</title>
+<meta name="description" content="أول منصة تعليمية ليبية مجانية بالكامل — دورات برمجية وهندسية احترافية" />
+<link rel="stylesheet" href="css/main.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ── شريط التنقل ── -->
+<div id="navbar-root"></div>
+
+<!-- ── قسم الهيرو ── -->
+<section class="hero" id="hero-section">
+  <!-- كرات ضوئية متحركة في الخلفية -->
+  <div class="hero-orbs" aria-hidden="true">
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-orb hero-orb-3"></div>
+  </div>
+  <!-- شبكة ضوئية -->
+  <div class="hero-grid" aria-hidden="true"></div>
+
+  <div class="container">
+    <div class="hero-content">
+      <!-- شارة بارزة -->
+      <div class="hero-badge" id="hero-badge">
+        🇱🇾 أول منصة تعليمية ليبية مجانية بالكامل
+      </div>
+
+      <!-- العنوان الرئيسي -->
+      <h1>
+        تعلّم البرمجة والتقنية
+        <span class="hero-highlight">مجاناً</span>
+        بالعربية
+      </h1>
+
+      <!-- الوصف -->
+      <p class="hero-desc" id="hero-desc">
+        دورات برمجية وهندسية احترافية تحت إشراف نخبة من الدكاترة والمهندسين الليبيين.
+        انضم لآلاف الطلاب وابدأ رحلتك اليوم.
+      </p>
+
+      <!-- أزرار الهيرو -->
+      <div class="hero-btns">
+        <a href="courses.html" class="btn-primary">🚀 ابدأ التعلم مجاناً</a>
+        <a href="login.html" class="btn-secondary">دخول الحساب</a>
+      </div>
+
+      <!-- إحصائيات الهيرو -->
+      <div class="hero-stats" id="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-num" id="stat-students">+500</div>
+          <div class="hero-stat-label">طالب مسجل</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num" id="stat-courses">+10</div>
+          <div class="hero-stat-label">دورة متكاملة</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num" id="stat-lessons">+100</div>
+          <div class="hero-stat-label">درس مصوَّر</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">100%</div>
+          <div class="hero-stat-label">مجاني تماماً</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── قسم الإحصائيات ── -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header reveal">
+      <div>
+        <div class="section-title">إحصائيات <span>المنصة</span></div>
+        <div class="section-subtitle">نحن نفخر بمجتمعنا المتنامي من المتعلمين</div>
+        <div class="section-divider"></div>
+      </div>
+    </div>
+    <div class="stats-grid" id="stats-grid"></div>
+  </div>
+</section>
+
+<!-- ── الدورات المميزة ── -->
+<section class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <div>
+        <div class="section-title">الدورات <span>المتاحة</span></div>
+        <div class="section-subtitle">جميع الدورات مجانية 100% — ابدأ الآن</div>
+        <div class="section-divider"></div>
+      </div>
+      <a href="courses.html" class="btn-secondary btn-sm">عرض الكل ←</a>
+    </div>
+    <div class="courses-grid" id="featured-courses"></div>
+  </div>
+</section>
+
+<!-- ── المدرِّسون ── -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header reveal">
+      <div>
+        <div class="section-title">مدرِّسونا <span>المتميزون</span></div>
+        <div class="section-subtitle">نخبة من الدكاترة والمهندسين الليبيين</div>
+        <div class="section-divider"></div>
+      </div>
+    </div>
+    <div class="stats-grid" id="instructors-grid"></div>
+  </div>
+</section>
+
+<!-- ── لوحة الصدارة ── -->
+<section class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <div>
+        <div class="section-title">🏆 لوحة <span>الصدارة</span></div>
+        <div class="section-subtitle">أكثر الطلاب تميزاً هذا الشهر</div>
+        <div class="section-divider"></div>
+      </div>
+    </div>
+    <div style="max-width:640px;margin:0 auto">
+      <div class="leaderboard-list" id="leaderboard"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ── -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-logo">🎓 منصة <span class="gold">مسار</span></div>
+    <p>أول منصة تعليمية ليبية مجانية بالكامل · مجتمع المبرمجين الليبيين</p>
+    <p style="margin-top:8px;font-size:0.8rem;opacity:0.6">
+      © <span id="footer-year">2025</span> منصة مسار · جميع الحقوق محفوظة
+    </p>
+  </div>
+</footer>
+
+<!-- ── السكريبتات ── -->
+<script src="js/core.js"></script>
+<script>
+/**
+ * تهيئة الصفحة الرئيسية.
+ * يُستدعى بعد تحميل البيانات من data.json.
+ */
+initPage(async function() {
+
+  // ── بناء شريط التنقل
+  document.getElementById('navbar-root').innerHTML = buildNav('home');
+
+  // ── تحديث السنة في الفوتر
+  document.getElementById('footer-year').textContent = DB.platform.year || new Date().getFullYear();
+
+  // ── تحديث شارة الهيرو ونصوصه من data.json
+  if (DB.platform.tagline) {
+    document.getElementById('hero-badge').textContent = '🇱🇾 ' + DB.platform.tagline;
+  }
+
+  // ── بطاقات الإحصائيات
+  const statsData = [
+    { icon: '👨‍🎓', num: DB.platform.stats?.students || '+500', label: 'طالب مسجل' },
+    { icon: '📚',   num: DB.courses.length,                    label: 'دورة مجانية' },
+    { icon: '🎬',   num: Object.values(DB.lessons || {}).flat().length, label: 'درس مصوَّر' },
+    { icon: '👨‍🏫',  num: DB.instructors.length,                label: 'مدرب متخصص' },
+  ];
+
+  document.getElementById('stats-grid').innerHTML = statsData.map((s, i) => `
+    <div class="card stat-card reveal reveal-delay-${i+1}">
+      <div class="stat-icon-wrap">${s.icon}</div>
+      <div class="stat-num">${s.num}</div>
+      <div class="stat-label">${s.label}</div>
+    </div>
+  `).join('');
+
+  // ── الدورات المميزة (من data.json ديناميكياً)
+  document.getElementById('featured-courses').innerHTML =
+    DB.courses.map(c => courseCard(c)).join('');
+
+  // ── بطاقات المدربين
+  document.getElementById('instructors-grid').innerHTML = DB.instructors.map((inst, i) => {
+    const color = inst.color || 'var(--gold)';
+    return `
+      <div class="card instructor-card reveal reveal-delay-${i+1}">
+        <div class="instructor-avatar" style="background:linear-gradient(135deg,${color},var(--purple));border-color:${color}">
+          ${inst.avatar}
+        </div>
+        <div style="font-size:1.08rem;font-weight:800;margin-bottom:4px">${inst.name}</div>
+        <div style="font-size:0.85rem;color:${color};margin-bottom:14px;font-weight:700">${inst.title}</div>
+        <div style="font-size:0.85rem;color:var(--text2);line-height:1.7">${inst.bio}</div>
+      </div>
+    `;
+  }).join('');
+
+  // ── لوحة الصدارة
+  const leaderData = DB.leaderboard ? [...DB.leaderboard] : [];
+
+  // إضافة المستخدم الحالي إن لم يكن في القائمة
+  const me = STATE.user;
+  if (me && !leaderData.find(u => u.name === me.name)) {
+    leaderData.push({ name: me.name + ' (أنت)', xp: STATE.xp, rank: leaderData.length + 1 });
+    leaderData.sort((a,b) => b.xp - a.xp).forEach((u,i) => u.rank = i+1);
+  }
+
+  document.getElementById('leaderboard').innerHTML = leaderData.slice(0,6).map(u => `
+    <div class="lb-item reveal">
+      <div class="lb-rank">${u.rank===1?'🥇':u.rank===2?'🥈':u.rank===3?'🥉':'#'+u.rank}</div>
+      <div class="lb-avatar">${u.name.charAt(0)}</div>
+      <div class="lb-name">${u.name}</div>
+      <div class="lb-xp">⚡ ${u.xp} XP</div>
+    </div>
+  `).join('');
+
+  // إعادة تهيئة Scroll Reveal للعناصر الجديدة
+  initScrollReveal();
+});
+</script>
+</body>
+</html>

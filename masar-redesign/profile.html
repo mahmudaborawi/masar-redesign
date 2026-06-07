@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ملفي الشخصي — منصة مسار</title>
+<link rel="stylesheet" href="css/main.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  /* ألوان شارات المستويات */
+  .badge-lv1 { color:#9ca3af; border-color:#9ca3af40; background:#9ca3af15; }
+  .badge-lv2 { color:#3b82f6; border-color:#3b82f640; background:#3b82f615; }
+  .badge-lv3 { color:#22d3a0; border-color:#22d3a040; background:#22d3a015; }
+  .badge-lv4 { color:#e8c547; border-color:#e8c54740; background:#e8c54715; }
+  .badge-lv5 { color:#9b5de5; border-color:#9b5de540; background:#9b5de515; }
+  .badge-lv6 { color:#f43f5e; border-color:#f43f5e40; background:#f43f5e15; }
+
+  /* شارات الملف */
+  .profile-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    border: 1px solid;
+    transition: transform 0.2s;
+  }
+  .profile-badge:hover { transform: scale(1.05); }
+
+  /* بطاقات الإحصائيات الصغيرة */
+  .mini-stat {
+    text-align: center;
+    padding: 24px 16px;
+    transition: all 0.3s var(--ease);
+  }
+  .mini-stat:hover { transform: translateY(-4px); }
+  .mini-stat-num {
+    font-size: 2.2rem;
+    font-weight: 900;
+    margin-bottom: 6px;
+    line-height: 1;
+  }
+  .mini-stat-label {
+    font-size: 0.85rem;
+    color: var(--text2);
+    font-weight: 600;
+  }
+
+  /* بطاقة تقدم الكورس في الملف */
+  .course-progress-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    cursor: pointer;
+  }
+  .course-icon {
+    width: 56px; height: 56px;
+    border-radius: var(--radius-sm);
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem;
+    flex-shrink: 0;
+    transition: transform 0.3s var(--ease);
+  }
+  .course-progress-card:hover .course-icon { transform: scale(1.1); }
+</style>
+</head>
+<body>
+<div id="navbar-root"></div>
+<div class="page-pad">
+  <section class="section">
+    <div class="container">
+      <div id="profile-content">
+        <!-- يُملأ ديناميكياً -->
+        <div class="empty-state">
+          <span class="empty-icon">⏳</span>
+          <div class="empty-title">جاري تحميل ملفك الشخصي...</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-logo">🎓 منصة <span class="gold">مسار</span></div>
+  </div>
+</footer>
+
+<script src="js/core.js"></script>
+<script>
+initPage(async function() {
+  // تطلب تسجيل الدخول
+  if (!requireAuth()) return;
+
+  document.getElementById('navbar-root').innerHTML = buildNav('profile');
+
+  const user = STATE.user;
+  const xp   = STATE.xp;
+  const lvl  = getLevel(xp);
+
+  // حساب نسبة التقدم داخل المستوى الحالي
+  const base       = LEVEL_BASES[lvl.level] || 0;
+  const range      = lvl.next - base;
+  const current    = xp - base;
+  const xpProgress = Math.min(Math.round(current / range * 100), 100);
+
+  // إحصائيات إجمالية
+  const totalWatched     = Object.values(STATE.progress)
+    .reduce((s, c) => s + Object.keys(c).length, 0);
+  const startedCourses   = Object.keys(STATE.progress)
+    .filter(id => Object.keys(STATE.progress[id]).length > 0).length;
+  const completedCourses = DB.courses
+    .filter(c => getCourseProgress(c.id) === 100).length;
+
+  // شارات المستويات
+  const badgeClasses = ['','badge-lv1','badge-lv2','badge-lv3','badge-lv4','badge-lv5','badge-lv6'];
+
+  // بناء بطاقات تقدم الكورسات
+  const coursesHTML = DB.courses.map(c => {
+    const p       = getCourseProgress(c.id);
+    const watched = Object.keys(STATE.progress[c.id] || {}).length;
+    const total   = DB.getLessons(c.id).length;
+    const roadmap = DB.getRoadmap(c.roadmapId);
+    const color   = p === 100 ? 'var(--green)' : p > 0 ? 'var(--gold)' : 'var(--text2)';
+
+    return `
+      <div class="card reveal" style="margin-bottom:14px" onclick="window.location.href='course.html?id=${c.id}'">
+        <div class="course-progress-card">
+          <div class="course-icon">${roadmap ? roadmap.icon : '📚'}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:800;margin-bottom:4px;
+              white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+              ${c.title}
+            </div>
+            <div style="font-size:0.82rem;color:var(--text2);margin-bottom:8px">
+              ${watched} من ${total} درس مكتمل
+              ${p === 100 ? '· <span style="color:var(--green)">🏆 مكتمل!</span>' : ''}
+            </div>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar" style="width:${p}%;
+                ${p===100?'background:linear-gradient(90deg,var(--green),var(--green2))':''}">
+              </div>
+            </div>
+          </div>
+          <div style="font-size:1.3rem;font-weight:900;color:${color};min-width:44px;text-align:center">
+            ${p}%
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  // بناء HTML الملف الشخصي
+  document.getElementById('profile-content').innerHTML = `
+    <!-- رأس الملف الشخصي -->
+    <div class="profile-header reveal">
+      <div class="profile-avatar">${user.name.charAt(0)}</div>
+      <div>
+        <div class="profile-name">${user.name}</div>
+        <div class="profile-email">${user.email || ''}</div>
+        <div class="profile-badges" style="margin-top:12px">
+          <span class="profile-badge ${badgeClasses[lvl.level]}">
+            ⭐ Lv.${lvl.level} ${lvl.title}
+          </span>
+          <span class="profile-badge" style="color:var(--gold);border-color:#e8c54740;background:#e8c54715">
+            ⚡ ${xp} XP
+          </span>
+          ${user.role === 'admin' ? `
+            <span class="profile-badge" style="color:var(--purple2);
+              border-color:#9b5de540;background:#9b5de515">
+              🛡️ مدير المنصة
+            </span>
+          ` : ''}
+        </div>
+      </div>
+    </div>
+
+    <!-- شريط XP -->
+    <div class="card card-featured reveal" style="margin-bottom:36px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+        <div>
+          <span style="font-weight:800">المستوى ${lvl.level}: ${lvl.title}</span>
+          <span style="color:var(--text2);font-size:0.84rem;margin-right:10px">
+            ← ${lvl.next === 9999 ? '🏆 المستوى الأقصى' : 'المستوى التالي عند ' + lvl.next + ' XP'}
+          </span>
+        </div>
+        <span style="color:var(--gold);font-weight:900;font-size:1.05rem">
+          ${xp} / ${lvl.next === 9999 ? '∞' : lvl.next} XP
+        </span>
+      </div>
+      <div class="xp-bar-wrap">
+        <div class="xp-bar" id="xp-progress-bar" style="width:0%"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;
+        font-size:0.78rem;color:var(--text2);margin-top:8px">
+        <span>مبتدئ ← متعلم ← متقدم ← محترف ← خبير ← أسطورة</span>
+        <span>${xpProgress}%</span>
+      </div>
+    </div>
+
+    <!-- إحصائيات سريعة -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+      gap:18px;margin-bottom:44px">
+      <div class="card mini-stat reveal reveal-delay-1">
+        <div style="font-size:1.8rem;margin-bottom:8px">📹</div>
+        <div class="mini-stat-num" style="color:var(--gold)">${totalWatched}</div>
+        <div class="mini-stat-label">درس مكتمل</div>
+      </div>
+      <div class="card mini-stat reveal reveal-delay-2">
+        <div style="font-size:1.8rem;margin-bottom:8px">📚</div>
+        <div class="mini-stat-num" style="color:var(--blue)">${startedCourses}</div>
+        <div class="mini-stat-label">كورس بدأته</div>
+      </div>
+      <div class="card mini-stat reveal reveal-delay-3">
+        <div style="font-size:1.8rem;margin-bottom:8px">🏆</div>
+        <div class="mini-stat-num" style="color:var(--green)">${completedCourses}</div>
+        <div class="mini-stat-label">كورس مكتمل</div>
+      </div>
+      <div class="card mini-stat reveal reveal-delay-4">
+        <div style="font-size:1.8rem;margin-bottom:8px">⚡</div>
+        <div class="mini-stat-num" style="color:var(--purple2)">${xp}</div>
+        <div class="mini-stat-label">نقطة خبرة</div>
+      </div>
+    </div>
+
+    <!-- تقدم الكورسات -->
+    <div style="margin-bottom:44px">
+      <div class="section-title reveal" style="margin-bottom:8px">
+        تقدمك في <span>الكورسات</span>
+      </div>
+      <div class="section-divider reveal" style="margin-bottom:24px"></div>
+      ${coursesHTML}
+    </div>
+
+    <!-- أزرار الإجراءات -->
+    <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;padding-top:20px;
+      border-top:1px solid var(--border2)" class="reveal">
+      ${user.role === 'admin'
+        ? `<a href="admin.html" class="btn-primary">🛡️ لوحة الإدارة</a>`
+        : ''}
+      <button class="btn-secondary" onclick="logout()">🚪 تسجيل الخروج</button>
+    </div>
+  `;
+
+  // تحريك شريط XP بعد ظهوره
+  setTimeout(() => {
+    const bar = document.getElementById('xp-progress-bar');
+    if (bar) bar.style.width = xpProgress + '%';
+  }, 300);
+
+  initScrollReveal();
+});
+</script>
+</body>
+</html>

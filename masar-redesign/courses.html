@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الكورسات — منصة مسار</title>
+<link rel="stylesheet" href="css/main.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  /* رأس الصفحة مع تدرج خلفي */
+  .courses-hero {
+    padding: 48px 0 40px;
+    background: radial-gradient(ellipse 80% 60% at 50% -20%,
+      rgba(232,197,71,0.08) 0%, transparent 70%);
+    border-bottom: 1px solid var(--border2);
+    margin-bottom: 0;
+  }
+  /* إحصائية النتائج */
+  .results-info {
+    font-size: 0.88rem;
+    color: var(--text2);
+    margin-bottom: 24px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  /* عنوان الفلتر */
+  .filter-label {
+    font-size: 0.8rem;
+    color: var(--text2);
+    font-weight: 700;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+<div id="navbar-root"></div>
+
+<div class="page-pad">
+  <!-- رأس صفحة الكورسات -->
+  <div class="courses-hero">
+    <div class="container">
+      <div class="section-title reveal">جميع <span>الكورسات</span></div>
+      <div class="section-subtitle reveal" style="margin-top:8px">
+        اكتشف دوراتنا المجانية واختر مسارك التعليمي
+      </div>
+      <div class="section-divider" style="margin-top:14px"></div>
+    </div>
+  </div>
+
+  <section class="section" style="padding-top:40px">
+    <div class="container">
+
+      <!-- البحث -->
+      <div style="margin-bottom:24px" class="reveal">
+        <div class="search-wrap">
+          <input class="search-input" id="search" type="text"
+            placeholder="ابحث عن كورس، مدرب، أو موضوع..."
+            oninput="applyFilters()" autocomplete="off" />
+          <span class="search-icon">🔍</span>
+        </div>
+      </div>
+
+      <!-- فلتر المسارات -->
+      <div style="margin-bottom:16px" class="reveal">
+        <div class="filter-label">المسار التعليمي</div>
+        <div class="filter-pills" id="roadmap-pills">
+          <button class="pill active" data-roadmap="" onclick="setRoadmap(this,'')">الكل</button>
+        </div>
+      </div>
+
+      <!-- فلتر المدربين -->
+      <div style="margin-bottom:36px" class="reveal">
+        <div class="filter-label">المدرِّب</div>
+        <div class="filter-pills" id="instructor-pills">
+          <button class="pill active" data-instructor="" onclick="setInstructor(this,'')">الكل</button>
+        </div>
+      </div>
+
+      <!-- معلومات النتائج -->
+      <div class="results-info" id="results-info">
+        <span id="results-count"></span>
+        <button class="btn-secondary btn-sm" id="clear-btn"
+          onclick="clearAll()" style="display:none">✕ مسح الفلاتر</button>
+      </div>
+
+      <!-- شبكة الكورسات -->
+      <div class="courses-grid" id="courses-grid"></div>
+
+      <!-- حالة فارغة -->
+      <div id="empty-state" style="display:none" class="empty-state">
+        <span class="empty-icon">🔍</span>
+        <div class="empty-title">لا توجد نتائج مطابقة</div>
+        <p>لم نجد كورسات تطابق بحثك. حاول تعديل الفلاتر أو البحث.</p>
+        <button class="btn-primary" style="margin-top:20px" onclick="clearAll()">
+          🔄 عرض جميع الكورسات
+        </button>
+      </div>
+
+    </div>
+  </section>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-logo">🎓 منصة <span class="gold">مسار</span></div>
+    <p style="margin-top:6px">التعلم مجاناً للجميع</p>
+  </div>
+</footer>
+
+<script src="js/core.js"></script>
+<script>
+// حالة الفلاتر النشطة
+let activeRoadmap    = '';  // معرّف المسار المحدد (أو '' للكل)
+let activeInstructor = '';  // معرّف المدرب المحدد (أو '' للكل)
+
+/**
+ * تهيئة صفحة الكورسات.
+ */
+initPage(async function() {
+  document.getElementById('navbar-root').innerHTML = buildNav('courses');
+
+  // بناء فلتر المسارات ديناميكياً من data.json
+  DB.roadmaps.forEach(r => {
+    const btn = document.createElement('button');
+    btn.className     = 'pill';
+    btn.dataset.roadmap = r.id;
+    btn.textContent   = r.icon + ' ' + r.name;
+    btn.onclick       = () => setRoadmap(btn, r.id);
+    document.getElementById('roadmap-pills').appendChild(btn);
+  });
+
+  // بناء فلتر المدربين ديناميكياً من data.json
+  DB.instructors.forEach(inst => {
+    const btn = document.createElement('button');
+    btn.className = 'pill';
+    btn.dataset.instructor = inst.id;
+    btn.innerHTML = `
+      <span class="avatar-sm" style="width:22px;height:22px;display:inline-flex;align-items:center;
+        justify-content:center;background:linear-gradient(135deg,${inst.color||'var(--gold)'},var(--purple));
+        border-radius:50%;font-size:0.6rem;font-weight:800;margin-left:6px">${inst.avatar}</span>
+      ${inst.name}
+    `;
+    btn.onclick = () => setInstructor(btn, inst.id);
+    document.getElementById('instructor-pills').appendChild(btn);
+  });
+
+  // عرض الكل عند التحميل
+  applyFilters();
+});
+
+/** تحديد المسار في الفلتر */
+function setRoadmap(el, val) {
+  activeRoadmap = val;
+  document.querySelectorAll('#roadmap-pills .pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  applyFilters();
+}
+
+/** تحديد المدرب في الفلتر */
+function setInstructor(el, val) {
+  activeInstructor = val;
+  document.querySelectorAll('#instructor-pills .pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  applyFilters();
+}
+
+/** مسح جميع الفلاتر */
+function clearAll() {
+  activeRoadmap    = '';
+  activeInstructor = '';
+  document.getElementById('search').value = '';
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  document.querySelector('[data-roadmap=""]')?.classList.add('active');
+  document.querySelector('[data-instructor=""]')?.classList.add('active');
+  applyFilters();
+}
+
+/**
+ * تمييز نتائج البحث بالذهبي.
+ * @param {string} text - النص الأصلي
+ * @param {string} query - كلمة البحث
+ * @returns {string} النص مع تمييز التطابقات
+ */
+function highlight(text, query) {
+  if (!query) return text;
+  const re = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
+  return text.replace(re, '<mark class="highlight">$1</mark>');
+}
+
+/**
+ * تطبيق الفلاتر وتحديث شبكة الكورسات.
+ * يُستدعى عند كل تغيير في البحث أو الفلاتر.
+ */
+function applyFilters() {
+  if (!DB) return; // انتظار تحميل البيانات
+
+  const q = document.getElementById('search').value.trim().toLowerCase();
+
+  // تصفية الكورسات بناءً على الفلاتر النشطة
+  const results = DB.courses.filter(c => {
+    const inst    = DB.getInstructor(c.instructorId);
+    const roadmap = DB.getRoadmap(c.roadmapId);
+
+    if (activeRoadmap    && c.roadmapId    != activeRoadmap)    return false;
+    if (activeInstructor && c.instructorId != activeInstructor) return false;
+
+    if (q) {
+      // البحث في العنوان والوصف واسم المدرب والمسار
+      const haystack = [
+        c.title, c.description,
+        inst?.name || '', roadmap?.name || ''
+      ].join(' ').toLowerCase();
+      return haystack.includes(q);
+    }
+    return true;
+  });
+
+  const grid    = document.getElementById('courses-grid');
+  const empty   = document.getElementById('empty-state');
+  const info    = document.getElementById('results-count');
+  const clearBtn= document.getElementById('clear-btn');
+
+  // إظهار/إخفاء زر مسح الفلاتر
+  const hasFilters = q || activeRoadmap || activeInstructor;
+  clearBtn.style.display = hasFilters ? 'flex' : 'none';
+
+  if (results.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    info.textContent = '';
+  } else {
+    empty.style.display = 'none';
+    info.textContent = results.length < DB.courses.length
+      ? `عرض ${results.length} من أصل ${DB.courses.length} كورس`
+      : `${DB.courses.length} كورس متاح`;
+
+    // عرض البطاقات مع تمييز نتائج البحث
+    grid.innerHTML = results.map(c => {
+      const inst    = DB.getInstructor(c.instructorId);
+      const roadmap = DB.getRoadmap(c.roadmapId);
+      const progress= getCourseProgress(c.id);
+      const titleHL = highlight(c.title, q);
+      const descHL  = highlight(c.description, q);
+      const instHL  = highlight(inst ? inst.name : '', q);
+
+      return `
+        <div class="course-card reveal" onclick="window.location.href='course.html?id=${c.id}'">
+          <div class="course-thumb">
+            <span class="thumb-icon">${roadmap ? roadmap.icon : '📚'}</span>
+            <span class="badge-free">مجاني ✓</span>
+            <span class="badge-roadmap">${roadmap ? roadmap.icon+' '+roadmap.name : ''}</span>
+          </div>
+          <div class="course-body">
+            <h3 class="course-title">${titleHL}</h3>
+            <p class="course-desc">${descHL}</p>
+            <div class="course-meta">
+              <div class="instructor-mini">
+                <div class="avatar-sm">${inst ? inst.avatar : '?'}</div>
+                <span>${instHL}</span>
+              </div>
+              <span class="level-badge">${c.level || 'مبتدئ'}</span>
+            </div>
+            ${STATE.user && progress > 0 ? `
+              <div class="progress-bar-wrap">
+                <div class="progress-bar" style="width:${progress}%"></div>
+              </div>
+              <div class="progress-label">${progress}% مكتمل</div>
+            ` : ''}
+            <div class="course-footer">
+              <span>▶ ${c.totalLessons} درس</span>
+              <span class="btn-enroll">ابدأ الآن <span>←</span></span>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+
+    // تفعيل Scroll Reveal للبطاقات الجديدة
+    initScrollReveal();
+  }
+}
+</script>
+</body>
+</html>

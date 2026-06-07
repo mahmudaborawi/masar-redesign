@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>تفاصيل الكورس — منصة مسار</title>
+<link rel="stylesheet" href="css/main.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  /* التخطيط الثنائي للعمودين */
+  .course-layout {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 36px;
+    align-items: start;
+  }
+
+  /* الصورة المصغرة الكبيرة */
+  .course-hero-thumb {
+    height: 280px;
+    background: linear-gradient(135deg, var(--bg3), var(--bg4));
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 7rem;
+    margin-bottom: 32px;
+    border: 1px solid var(--border2);
+    position: relative;
+    overflow: hidden;
+  }
+  /* طبقة تدرج زخرفية */
+  .course-hero-thumb::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center,
+      rgba(232,197,71,0.06) 0%, transparent 70%);
+  }
+
+  /* بطاقة الشريط الجانبي ثابتة عند التمرير */
+  .course-sidebar {
+    position: sticky;
+    top: 90px;
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .course-sidebar::-webkit-scrollbar { width: 4px; }
+  .course-sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* تمييز الدرس النشط في القائمة */
+  .lesson-item.active {
+    background: var(--gold-dim) !important;
+    border-color: var(--gold) !important;
+    color: var(--gold);
+  }
+  .lesson-item.watched {
+    border-color: rgba(34,211,160,0.2) !important;
+  }
+
+  @media (max-width: 900px) {
+    .course-layout {
+      grid-template-columns: 1fr !important;
+    }
+    .course-sidebar {
+      position: static;
+      max-height: none;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="navbar-root"></div>
+
+<div class="page-pad">
+  <div class="container" style="padding-top:40px;padding-bottom:80px">
+    <div id="course-content">
+      <!-- يُملأ ديناميكياً -->
+      <div class="empty-state">
+        <span class="empty-icon">⏳</span>
+        <div class="empty-title">جاري تحميل الكورس...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-logo">🎓 منصة <span class="gold">مسار</span></div>
+  </div>
+</footer>
+
+<script src="js/core.js"></script>
+<script>
+initPage(async function() {
+  document.getElementById('navbar-root').innerHTML = buildNav('courses');
+
+  // استخراج معرّف الكورس من URL
+  const id = parseInt(getParam('id'));
+  if (!id) { window.location.href = 'courses.html'; return; }
+
+  const course = DB.getCourse(id);
+
+  if (!course) {
+    // الكورس غير موجود
+    document.getElementById('course-content').innerHTML = `
+      <div class="empty-state">
+        <span class="empty-icon">😕</span>
+        <div class="empty-title">الكورس غير موجود</div>
+        <p>ربما تم حذف هذا الكورس أو الرابط غير صحيح.</p>
+        <a href="courses.html" class="btn-primary" style="margin-top:20px;display:inline-flex">
+          ← العودة للكورسات
+        </a>
+      </div>`;
+    return;
+  }
+
+  const instructor = DB.getInstructor(course.instructorId);
+  const roadmap    = DB.getRoadmap(course.roadmapId);
+  const lessons    = DB.getLessons(id);
+  const progress   = getCourseProgress(id);
+  const watched    = Object.keys(STATE.progress[id] || {}).length;
+  const color      = instructor?.color || 'var(--gold)';
+
+  // بناء HTML محتوى الكورس
+  document.getElementById('course-content').innerHTML = `
+    <!-- مسار التنقل -->
+    <div class="breadcrumb reveal">
+      <a href="index.html">الرئيسية</a>
+      <span>›</span>
+      <a href="courses.html">الكورسات</a>
+      <span>›</span>
+      <span>${course.title}</span>
+    </div>
+
+    <div class="course-layout">
+      <!-- العمود الرئيسي -->
+      <div>
+        <!-- الصورة المصغرة -->
+        <div class="course-hero-thumb reveal">
+          ${roadmap ? roadmap.icon : '📚'}
+          <span class="badge-free" style="position:absolute;top:16px;right:16px">مجاني ✓</span>
+        </div>
+
+        <!-- معلومات الكورس -->
+        <div class="reveal">
+          <!-- الشارات -->
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+            <span class="level-badge">${course.level || 'مبتدئ'}</span>
+            <span style="background:var(--glass);border:1px solid var(--border2);border-radius:20px;
+              padding:4px 14px;font-size:0.78rem;color:var(--text2)">
+              ${roadmap ? roadmap.icon + ' ' + roadmap.name : ''}
+            </span>
+            <span style="background:rgba(34,211,160,0.1);border:1px solid rgba(34,211,160,0.2);
+              border-radius:20px;padding:4px 14px;font-size:0.78rem;color:var(--green);font-weight:700">
+              ▶ ${lessons.length} درس
+            </span>
+          </div>
+
+          <!-- العنوان والوصف -->
+          <h1 style="font-size:2.1rem;font-weight:900;margin-bottom:16px;line-height:1.25">
+            ${course.title}
+          </h1>
+          <p style="color:var(--text2);line-height:1.9;font-size:1rem;margin-bottom:28px">
+            ${course.description}
+          </p>
+
+          <!-- بطاقة المدرب -->
+          <div class="card reveal" style="display:flex;align-items:center;gap:18px;margin-bottom:28px">
+            <div style="width:68px;height:68px;border-radius:50%;flex-shrink:0;
+              background:linear-gradient(135deg,${color},var(--purple));
+              display:flex;align-items:center;justify-content:center;
+              font-size:1.5rem;font-weight:900;
+              box-shadow:0 6px 20px ${color}40">
+              ${instructor ? instructor.avatar : '?'}
+            </div>
+            <div>
+              <div style="font-weight:800;font-size:1.1rem">${instructor ? instructor.name : 'غير محدد'}</div>
+              <div style="color:${color};font-size:0.88rem;font-weight:700;margin-top:2px">
+                ${instructor ? instructor.title : ''}
+              </div>
+              <div style="color:var(--text2);font-size:0.84rem;margin-top:6px;line-height:1.6">
+                ${instructor ? instructor.bio : ''}
+              </div>
+            </div>
+          </div>
+
+          <!-- شريط تقدم الطالب (إذا مسجّل) -->
+          ${STATE.user ? `
+            <div class="card card-featured reveal" style="margin-bottom:28px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+                <span style="font-weight:700">تقدمك في الكورس</span>
+                <span style="color:var(--gold);font-weight:900;font-size:1.1rem">${progress}%</span>
+              </div>
+              <div class="progress-bar-wrap" style="height:8px">
+                <div class="progress-bar" style="width:${progress}%"></div>
+              </div>
+              <div style="color:var(--text2);font-size:0.85rem;margin-top:10px">
+                ${watched} من ${lessons.length} درس مكتمل
+                ${progress === 100 ? ' — 🎉 أتممت الكورس!' : ''}
+              </div>
+            </div>
+          ` : `
+            <div class="card reveal" style="text-align:center;margin-bottom:28px;
+              background:var(--gold-dim);border-color:var(--border)">
+              <p style="margin-bottom:14px;color:var(--text2)">
+                سجّل دخولك لتتبع تقدمك وكسب نقاط XP
+              </p>
+              <a href="login.html" class="btn-primary" style="display:inline-flex">
+                🚀 تسجيل الدخول
+              </a>
+            </div>
+          `}
+        </div>
+      </div>
+
+      <!-- الشريط الجانبي: قائمة الدروس -->
+      <div class="course-sidebar">
+        <div class="card card-featured">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+            <div style="font-size:1.1rem;font-weight:800">📋 محتوى الكورس</div>
+            <span style="color:var(--text2);font-size:0.82rem;
+              background:var(--glass2);padding:3px 10px;border-radius:20px">
+              ${lessons.length} درس
+            </span>
+          </div>
+
+          <!-- قائمة الدروس -->
+          <div class="lesson-list">
+            ${lessons.map(l => {
+              const done = isLessonWatched(id, l.id);
+              return `
+                <div class="lesson-item ${done ? 'watched' : ''}"
+                  onclick="window.location.href='lesson.html?course=${id}&lesson=${l.id}'">
+                  <div class="lesson-num" style="color:var(--text2)">${l.order}</div>
+                  <div class="lesson-title-text">${l.title}</div>
+                  <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+                    <span class="lesson-duration">${l.duration}</span>
+                    <span class="lesson-check">${done ? '✅' : '▶️'}</span>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+
+          <!-- زر بدء الكورس -->
+          <div style="margin-top:18px">
+            <button class="btn-primary" style="width:100%;justify-content:center" onclick="startCourse()">
+              ${watched > 0 ? '▶️ متابعة التعلم' : '🚀 ابدأ الكورس الآن'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  initScrollReveal();
+});
+
+/**
+ * الانتقال إلى أول درس لم يُشاهَد بعد (أو أول درس).
+ */
+function startCourse() {
+  if (!STATE.user) { window.location.href = 'login.html'; return; }
+  const id      = parseInt(getParam('id'));
+  const lessons = DB.getLessons(id);
+  const p       = STATE.progress[id] || {};
+  const next    = lessons.find(l => !p[l.id]) || lessons[0];
+  if (next) window.location.href = `lesson.html?course=${id}&lesson=${next.id}`;
+}
+</script>
+</body>
+</html>
